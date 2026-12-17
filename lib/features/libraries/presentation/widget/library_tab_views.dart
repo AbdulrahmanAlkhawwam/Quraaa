@@ -2,10 +2,13 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_routes.dart';
+import '../../../../core/di/injection_container.dart';
 import '../../../../core/shared.dart';
+import '../../data/data_sources/audiobook_progress_store.dart';
 import '../../data/data_sources/library_tabs_remote_data_source.dart';
 import '../../domain/entities/library_book_entity.dart';
 import '../logic/library_tabs_cubit.dart';
@@ -728,14 +731,16 @@ class LibraryBranchesTab extends StatelessWidget {
           0,
         ),
         child: Column(
-          children: branches
-              .map(
-                (LibraryBranch b) => Padding(
+          children: <Widget>[
+            for (int i = 0; i < branches.length; i++)
+              AppEntrance(
+                index: i,
+                child: Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.spacing14),
-                  child: _BranchCard(branch: b),
+                  child: _BranchCard(branch: branches[i]),
                 ),
-              )
-              .toList(growable: false),
+              ),
+          ],
         ),
       ),
     );
@@ -1002,32 +1007,60 @@ class LibraryAudioTab extends StatelessWidget {
           0,
         ),
         child: Column(
-          children: books
-              .map(
-                (Audiobook a) => Padding(
+          children: <Widget>[
+            for (int i = 0; i < books.length; i++)
+              AppEntrance(
+                index: i,
+                child: Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.spacing14),
-                  child: _AudiobookCard(book: a),
+                  child: AppPressable(child: _AudiobookCard(book: books[i])),
                 ),
-              )
-              .toList(growable: false),
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _AudiobookCard extends StatelessWidget {
+class _AudiobookCard extends StatefulWidget {
   const _AudiobookCard({required this.book});
 
   final Audiobook book;
 
   @override
+  State<_AudiobookCard> createState() => _AudiobookCardState();
+}
+
+class _AudiobookCardState extends State<_AudiobookCard> {
+  final AudiobookProgressStore _store = AudiobookProgressStore(
+    sl<SharedPreferences>(),
+  );
+
+  Audiobook get book => widget.book;
+
+  /// Share of the whole book already heard, 0..1, or null if not started.
+  double? _heard(AudiobookProgress? p) {
+    if (p == null || book.totalSeconds <= 0) return null;
+    int before = 0;
+    for (int i = 0; i < p.chapter && i < book.chapters.length; i++) {
+      before += book.chapters[i].seconds;
+    }
+    return ((before + p.position.inSeconds) / book.totalSeconds).clamp(0, 1);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final AudiobookProgress? progress = _store.load(book.id);
+    final double? heard = _heard(progress);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.radius16),
-        onTap: () => AudiobookPlayerScreen.open(context, book),
+        onTap: () async {
+          await AudiobookPlayerScreen.open(context, book);
+          if (mounted) setState(() {}); // show the new resume point
+        },
         child: Ink(
           decoration: _cardDecoration(context),
           padding: const EdgeInsets.all(AppSpacing.spacing12),
@@ -1072,12 +1105,33 @@ class _AudiobookCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.spacing4),
                     Text(
-                      libraryTabText('audio_free'),
+                      progress == null
+                          ? libraryTabText('audio_free')
+                          : libraryTabText(
+                              'continue_at',
+                              args: <String>[
+                                '${progress.chapter + 1}',
+                                formatDuration(progress.position.inSeconds),
+                              ],
+                            ),
                       style: AppTextStyles.caption.copyWith(
                         color: _accent(context),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    if (heard != null)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.spacing6,
+                        ),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0, end: heard),
+                          duration: const Duration(milliseconds: 700),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, double v, _) =>
+                              LinearProgressIndicator(value: v, minHeight: 4),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -1090,7 +1144,9 @@ class _AudiobookCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.play_arrow_rounded,
+                  progress == null
+                      ? Icons.play_arrow_rounded
+                      : Icons.replay_rounded,
                   color: context.isDark ? AppColors.libraryGreen : Colors.white,
                   size: 30,
                   semanticLabel: libraryTabText('listen'),

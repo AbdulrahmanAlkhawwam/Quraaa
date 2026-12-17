@@ -165,13 +165,25 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
                     onSelectTab: tabs.select,
                   ),
                   if (tab == LibraryTab.profile)
-                    const LibraryProfileTab()
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.profile),
+                      child: LibraryProfileTab(),
+                    )
                   else if (tab == LibraryTab.branches)
-                    const LibraryBranchesTab()
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.branches),
+                      child: LibraryBranchesTab(),
+                    )
                   else if (tab == LibraryTab.books)
-                    const LibraryBooksTab()
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.books),
+                      child: LibraryBooksTab(),
+                    )
                   else if (tab == LibraryTab.audio)
-                    const LibraryAudioTab()
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.audio),
+                      child: LibraryAudioTab(),
+                    )
                   else if (state.status == LibraryDetailsStatus.initial ||
                       (state.status == LibraryDetailsStatus.loading &&
                           state.books.isEmpty))
@@ -202,7 +214,11 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
                                   const SizedBox(width: AppSpacing.spacing12),
                           itemBuilder: (BuildContext context, int index) {
                             final author = state.authors[index];
-                            return LibraryAuthorCard(author: author);
+                            return AppEntrance(
+                              index: index,
+                              axis: Axis.horizontal,
+                              child: LibraryAuthorCard(author: author),
+                            );
                           },
                         ),
                       ),
@@ -251,7 +267,10 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
                                     const SizedBox(width: AppSpacing.spacing8),
                             itemBuilder: (BuildContext context, int index) {
                               final book = state.books[index];
-                              return LibraryDetailsBookCard(
+                              return AppEntrance(
+                                index: index,
+                                axis: Axis.horizontal,
+                                child: LibraryDetailsBookCard(
                                 book: book,
                                 onTap: () => context.pushTo(
                                   AppRoutes.bookDetailsPath(
@@ -260,6 +279,7 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
                                   ),
                                   extra: BookDetailsNavigationData(book: book),
                                 ),
+                              ),
                               );
                             },
                           ),

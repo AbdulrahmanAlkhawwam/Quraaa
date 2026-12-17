@@ -276,7 +276,10 @@ class _CartViewState extends State<CartView> {
                                           (BuildContext context, int index) {
                                         final CartItem item =
                                             state.summary.items[index];
-                                        return CartItemTile(
+                                        return AppEntrance(
+                                          key: ValueKey<String>(item.id),
+                                          index: index,
+                                          child: CartItemTile(
                                           item: item,
                                           showDivider: index !=
                                               state.summary.items.length - 1,
@@ -291,6 +294,7 @@ class _CartViewState extends State<CartView> {
                                           onRemove: () => context
                                               .read<CartBloc>()
                                               .add(CartItemRemoved(item.id)),
+                                        ),
                                         );
                                       },
                                     ),

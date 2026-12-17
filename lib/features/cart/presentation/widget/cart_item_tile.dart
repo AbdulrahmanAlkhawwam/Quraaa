@@ -109,7 +109,9 @@ class CartItemTile extends StatelessWidget {
                           ),
                           icon: HugeIcon(
                             icon: HugeIcons.strokeRoundedDelete02,
-                            color: const Color(0xFFFF303A),
+                            color: context.isDark
+                                ? const Color(0xFFE08A8A)
+                                : AppColors.error500,
                             size: 28 * scale,
                           ),
                         ),
@@ -135,16 +137,20 @@ class CartItemTile extends StatelessWidget {
           _CartStatusBanner(
             title: LocalizationConstants.cartWarningKey.tr(),
             message: LocalizationConstants.cartPriceChangedKey.tr(),
-            background: const Color(0xFFF9F5EC),
-            border: const Color(0xFFECE6C6),
+            background: context.isDark
+                ? const Color(0xFF3A2F1A)
+                : const Color(0xFFFBF5E8),
+            border: AppColors.warning500.withValues(alpha: 0.35),
             scale: scale,
           ),
         if (isUnavailable)
           _CartStatusBanner(
             title: LocalizationConstants.cartErrorKey.tr(),
             message: LocalizationConstants.cartUnavailableKey.tr(),
-            background: const Color(0xFFF9ECEC),
-            border: const Color(0xFFECC6C6),
+            background: context.isDark
+                ? const Color(0xFF3B1E1E)
+                : const Color(0xFFFBEAEA),
+            border: AppColors.error500.withValues(alpha: 0.35),
             scale: scale,
           ),
         if (showDivider)
@@ -262,7 +268,7 @@ class _QuantityButton extends StatelessWidget {
               ? context.appBorder
               : context.isDark
                   ? AppColors.primary800
-                  : const Color(0xFFB7E3A6),
+                  : AppColors.primary200,
           shape: BoxShape.circle,
         ),
         child: SizedBox(

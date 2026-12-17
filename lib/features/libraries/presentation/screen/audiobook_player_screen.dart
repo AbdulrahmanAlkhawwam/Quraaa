@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/shared.dart';
+import '../../data/data_sources/audiobook_progress_store.dart';
 import '../../data/data_sources/library_tabs_remote_data_source.dart';
 import '../widget/library_tab_views.dart';
 
@@ -41,6 +43,12 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
   int _index = 0;
   bool _failed = false;
 
+  final AudiobookProgressStore _store = AudiobookProgressStore(
+    sl<SharedPreferences>(),
+  );
+  double _speed = 1;
+  DateTime _lastSave = DateTime.fromMillisecondsSinceEpoch(0);
+
   /// Whether the page follows the narrator; off once the reader scrolls.
   bool _follow = true;
 
@@ -58,9 +66,14 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
   void initState() {
     super.initState();
     _stateSub = _player.playerStateStream.listen((PlayerState s) {
-      if (s.processingState == ProcessingState.completed &&
-          _index < _chapters.length - 1) {
-        _play(_index + 1);
+      if (s.processingState == ProcessingState.completed) {
+        if (_index < _chapters.length - 1) {
+          _play(_index + 1);
+        } else {
+          _store.clear(widget.book.id); // finished: next time starts over
+        }
+      } else if (!s.playing) {
+        _save();
       }
     });
     _posSub = _player
@@ -69,10 +82,65 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
           maxPeriod: const Duration(milliseconds: 100),
         )
         .listen(_onPosition);
-    if (_chapters.isNotEmpty) _play(0);
+    _speed = _store.speed;
+    _player.setSpeed(_speed);
+    if (_chapters.isEmpty) return;
+
+    final AudiobookProgress? saved = _store.load(widget.book.id);
+    if (saved != null &&
+        saved.chapter < _chapters.length &&
+        (saved.chapter > 0 || saved.position.inSeconds >= 5)) {
+      _play(saved.chapter, at: saved.position);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 5),
+            content: Text(
+              libraryTabText(
+                'resumed',
+                args: <String>[
+                  '${saved.chapter + 1}',
+                  formatDuration(saved.position.inSeconds),
+                ],
+              ),
+            ),
+            action: SnackBarAction(
+              label: libraryTabText('start_over'),
+              onPressed: () => _play(0),
+            ),
+          ),
+        );
+      });
+    } else {
+      _play(0);
+    }
+  }
+
+  /// Remembers the chapter and position so the book reopens here.
+  void _save() {
+    if (_chapters.isEmpty) return;
+    _lastSave = DateTime.now();
+    _store.save(widget.book.id, _index, _player.position);
+  }
+
+  void _setSpeed(double value) {
+    setState(() => _speed = value);
+    _player.setSpeed(value);
+    _store.saveSpeed(value);
+  }
+
+  void _stepSpeed(int direction) {
+    final List<double> all = AudiobookProgressStore.speeds;
+    final int i = all.indexOf(_speed) + direction;
+    if (i >= 0 && i < all.length) _setSpeed(all[i]);
   }
 
   void _onPosition(Duration position) {
+    if (_player.playing &&
+        DateTime.now().difference(_lastSave) > const Duration(seconds: 5)) {
+      _save();
+    }
     final ChapterTranscript? t = _transcript;
     if (t == null) return;
     final int word = t.wordAt(position.inMilliseconds / 1000);
@@ -107,7 +175,7 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
     );
   }
 
-  Future<void> _play(int index) async {
+  Future<void> _play(int index, {Duration at = Duration.zero}) async {
     setState(() {
       _index = index;
       _failed = false;
@@ -119,7 +187,8 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
     _loadTranscript(index);
     try {
-      await _player.setUrl(_chapters[index].url);
+      await _player.setUrl(_chapters[index].url, initialPosition: at);
+      _save();
       unawaited(_player.play());
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -166,6 +235,7 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
 
   @override
   void dispose() {
+    _save();
     _stateSub?.cancel();
     _posSub?.cancel();
     _player.dispose();
@@ -174,36 +244,45 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
     super.dispose();
   }
 
-  Color get _accent =>
-      context.isDark ? AppColors.primary300 : AppColors.forestGreen;
-  Color get _onAccent =>
-      context.isDark ? AppColors.libraryGreen : Colors.white;
+  /// Colours of the reading page and player bar, in the app's greens.
+  bool get _dark => context.isDark;
+  Color get _accent => _dark ? AppColors.primary300 : AppColors.forestGreen;
+  Color get _bar => _dark ? const Color(0xFF0F2605) : AppColors.libraryGreen;
 
   @override
   Widget build(BuildContext context) {
     final Audiobook book = widget.book;
-    final Color paper = context.isDark
-        ? const Color(0xFF1B1F18)
-        : const Color(0xFFFBF8F0);
 
     return Scaffold(
-      backgroundColor: context.isDark
-          ? const Color(0xFF121510)
-          : const Color(0xFFF1EDE2),
+      backgroundColor: _dark
+          ? AppColors.neutralBackgroundDark
+          : AppColors.neutralBackground,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: context.appTextPrimary,
+        foregroundColor: _dark ? AppColors.primary300 : AppColors.libraryGreen,
         titleSpacing: 0,
         title: Row(
           children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.radius4),
-              child: AppImage(
-                book.coverImageUrl,
-                width: 32,
-                height: 48,
-                fit: BoxFit.cover,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.radius4),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.radius4),
+                child: AppImage(
+                  book.coverImageUrl,
+                  width: 34,
+                  height: 50,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.spacing12),
@@ -216,8 +295,10 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodyLarge.copyWith(
-                      color: context.appTextPrimary,
-                      fontWeight: FontWeight.w600,
+                      color: _dark
+                          ? AppColors.textPrimaryDark
+                          : AppColors.libraryGreen,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
@@ -235,13 +316,22 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
           ],
         ),
         actions: <Widget>[
-          IconButton(
-            tooltip: libraryTabText(
-              'chapters',
-              args: <String>['${_chapters.length}'],
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.spacing8),
+            child: IconButton.filledTonal(
+              style: IconButton.styleFrom(
+                backgroundColor: _dark
+                    ? AppColors.surfaceDark
+                    : AppColors.primary100,
+                foregroundColor: _accent,
+              ),
+              tooltip: libraryTabText(
+                'chapters',
+                args: <String>['${_chapters.length}'],
+              ),
+              onPressed: _showChapters,
+              icon: const Icon(Icons.format_list_bulleted_rounded),
             ),
-            onPressed: _showChapters,
-            icon: const Icon(Icons.format_list_bulleted_rounded),
           ),
         ],
       ),
@@ -252,23 +342,22 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
               children: <Widget>[
                 Container(
                   margin: const EdgeInsets.fromLTRB(
-                    AppSpacing.spacing12,
+                    AppSpacing.spacing16,
                     AppSpacing.spacing4,
-                    AppSpacing.spacing12,
+                    AppSpacing.spacing16,
                     0,
                   ),
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: paper,
+                    color: _dark ? AppColors.cardDark : AppColors.card,
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(AppRadius.radius12),
+                      top: Radius.circular(AppRadius.radius20),
                     ),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    border: Border.all(
+                      color: _dark
+                          ? AppColors.outlineDark
+                          : AppColors.primary100,
+                    ),
                   ),
                   child: NotificationListener<UserScrollNotification>(
                     onNotification: (UserScrollNotification n) {
@@ -280,24 +369,51 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                     child: _page(book),
                   ),
                 ),
-                if (!_follow && _transcript != null)
-                  Positioned(
-                    bottom: AppSpacing.spacing16,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _accent,
-                          foregroundColor: _onAccent,
-                          shape: const StadiumBorder(),
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  bottom: !_follow && _transcript != null
+                      ? AppSpacing.spacing16
+                      : -64,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Material(
+                      color: AppColors.leafGreen,
+                      shape: const StadiumBorder(),
+                      elevation: 4,
+                      shadowColor: Colors.black38,
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: _followAgain,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spacing16,
+                            vertical: AppSpacing.spacing8,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.my_location_rounded,
+                                size: 18,
+                                color: AppColors.libraryGreen,
+                              ),
+                              const SizedBox(width: AppSpacing.spacing8),
+                              Text(
+                                libraryTabText('follow_along'),
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.libraryGreen,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        onPressed: _followAgain,
-                        icon: const Icon(Icons.my_location_rounded, size: 18),
-                        label: Text(libraryTabText('follow_along')),
                       ),
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -314,25 +430,48 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
       fontSize: 18,
       fontWeight: FontWeight.w400,
       height: 1.75,
-      color: context.appTextPrimary,
+      color: _dark ? AppColors.textPrimaryDark : AppColors.textPrimary,
     );
 
     final Widget heading = Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.spacing24),
       child: Column(
         children: <Widget>[
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.spacing12,
+              vertical: AppSpacing.spacing4,
+            ),
+            decoration: BoxDecoration(
+              color: _dark ? AppColors.surfaceDark : AppColors.primary50,
+              borderRadius: BorderRadius.circular(AppRadius.radius20),
+            ),
+            child: Text(
+              '${_index + 1} / ${_chapters.length}',
+              textDirection: TextDirection.ltr,
+              style: AppTextStyles.caption.copyWith(
+                color: _accent,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.spacing12),
           Text(
             _chapters.isEmpty ? '' : _chapters[_index].title,
             textAlign: TextAlign.center,
             style: AppTextStyles.titleLarge.copyWith(
-              color: context.appTextPrimary,
+              color: _dark ? AppColors.textPrimaryDark : AppColors.libraryGreen,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: AppSpacing.spacing8),
-          Text(
-            '— ${_index + 1} / ${_chapters.length} —',
-            style: AppTextStyles.caption.copyWith(color: _accent),
+          const SizedBox(height: AppSpacing.spacing12),
+          Container(
+            width: 48,
+            height: 3,
+            decoration: BoxDecoration(
+              color: AppColors.leafGreen,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
         ],
       ),
@@ -346,6 +485,15 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.spacing12),
               child: CircularProgressIndicator(color: _accent),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.spacing12),
+              child: Icon(
+                Icons.headphones_rounded,
+                size: 40,
+                color: _dark ? AppColors.primary300 : AppColors.primary400,
+              ),
             ),
           Text(
             text,
@@ -364,20 +512,19 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
         children.add(
           Padding(
             key: p < _paragraphKeys.length ? _paragraphKeys[p] : null,
-            padding: const EdgeInsets.only(bottom: AppSpacing.spacing16),
+            padding: const EdgeInsets.only(bottom: AppSpacing.spacing12),
             child: _Paragraph(
               transcript: t,
               range: t.paragraphs[p],
               current: _word,
               style: body,
-              accent: _accent,
-              onAccent: _onAccent,
+              dark: _dark,
               onSeek: _seekTo,
             ),
           ),
         );
       }
-      children.add(const SizedBox(height: 240));
+      children.add(const SizedBox(height: 200));
     } else if (_noTranscript.contains(_index)) {
       children.add(message(libraryTabText('no_text')));
     } else {
@@ -388,7 +535,7 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
       textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       child: ListView(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(28, 28, 28, 0),
+        padding: const EdgeInsets.fromLTRB(20, 28, 24, 0),
         children: <Widget>[
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -400,33 +547,60 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
   }
 
   Widget _controls() {
+    const Color light = Colors.white;
+    final Color soft = Colors.white.withValues(alpha: 0.7);
     return Container(
       padding: const EdgeInsets.fromLTRB(
+        AppSpacing.spacing20,
         AppSpacing.spacing16,
-        AppSpacing.spacing8,
-        AppSpacing.spacing16,
+        AppSpacing.spacing20,
         AppSpacing.spacing8,
       ),
       decoration: BoxDecoration(
-        color: context.appCard,
-        border: Border(
-          top: BorderSide(
-            color: context.isDark ? AppColors.outlineDark : AppColors.primary100,
-          ),
+        color: _bar,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.radius28),
         ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (_failed)
-              Text(
-                libraryTabText('audio_failed'),
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.error500,
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: KeyedSubtree(
+                      key: ValueKey<String>('$_index-$_failed'),
+                      child: Text(
+                        _failed
+                            ? libraryTabText('audio_failed')
+                            : (_chapters.isEmpty
+                                  ? ''
+                                  : _chapters[_index].title),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: _failed ? const Color(0xFFFFB4AB) : light,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: AppSpacing.spacing8),
+                _speedControl(),
+              ],
+            ),
             StreamBuilder<Duration?>(
               stream: _player.durationStream,
               builder: (BuildContext context, AsyncSnapshot<Duration?> d) {
@@ -440,7 +614,10 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                         ? 0
                         : pos.inMilliseconds.clamp(0, max).toDouble();
                     final TextStyle time = AppTextStyles.caption.copyWith(
-                      color: context.appTextSecondary,
+                      color: soft,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     );
                     return Directionality(
                       textDirection: TextDirection.ltr,
@@ -448,21 +625,33 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                         children: <Widget>[
                           Text(formatDuration(pos.inSeconds), style: time),
                           Expanded(
-                            child: Slider(
-                              value: value,
-                              max: max <= 0 ? 1 : max,
-                              activeColor: _accent,
-                              inactiveColor: context.isDark
-                                  ? AppColors.outlineDark
-                                  : AppColors.primary100,
-                              onChanged: max <= 0
-                                  ? null
-                                  : (double v) {
-                                      _player.seek(
-                                        Duration(milliseconds: v.round()),
-                                      );
-                                      _followAgain();
-                                    },
+                            child: SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                trackHeight: 4,
+                                activeTrackColor: AppColors.leafGreen,
+                                inactiveTrackColor: Colors.white.withValues(
+                                  alpha: 0.18,
+                                ),
+                                thumbColor: Colors.white,
+                                overlayColor: AppColors.leafGreen.withValues(
+                                  alpha: 0.2,
+                                ),
+                                thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 7,
+                                ),
+                              ),
+                              child: Slider(
+                                value: value,
+                                max: max <= 0 ? 1 : max,
+                                onChanged: max <= 0
+                                    ? null
+                                    : (double v) {
+                                        _player.seek(
+                                          Duration(milliseconds: v.round()),
+                                        );
+                                        _followAgain();
+                                      },
+                              ),
                             ),
                           ),
                           Text(formatDuration(total.inSeconds), style: time),
@@ -479,14 +668,15 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: <Widget>[
                   IconButton(
-                    iconSize: 32,
-                    color: _accent,
+                    iconSize: 30,
+                    color: light,
+                    disabledColor: Colors.white24,
                     onPressed: _index > 0 ? () => _play(_index - 1) : null,
                     icon: const Icon(Icons.skip_previous_rounded),
                   ),
                   IconButton(
-                    iconSize: 30,
-                    color: _accent,
+                    iconSize: 28,
+                    color: soft,
                     onPressed: () => _player.seek(
                       _player.position - const Duration(seconds: 10),
                     ),
@@ -504,23 +694,31 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                                   ProcessingState.buffering;
                           final bool playing = state?.playing ?? false;
                           return Container(
-                            width: 64,
-                            height: 64,
+                            width: 66,
+                            height: 66,
                             decoration: BoxDecoration(
-                              color: _accent,
+                              color: AppColors.leafGreen,
                               shape: BoxShape.circle,
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: AppColors.leafGreen.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 14,
+                                ),
+                              ],
                             ),
                             child: busy
-                                ? Padding(
-                                    padding: const EdgeInsets.all(20),
+                                ? const Padding(
+                                    padding: EdgeInsets.all(21),
                                     child: CircularProgressIndicator(
-                                      color: _onAccent,
+                                      color: AppColors.libraryGreen,
                                       strokeWidth: 3,
                                     ),
                                   )
                                 : IconButton(
                                     iconSize: 38,
-                                    color: _onAccent,
+                                    color: AppColors.libraryGreen,
                                     onPressed: playing
                                         ? _player.pause
                                         : _player.play,
@@ -534,16 +732,17 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                         },
                   ),
                   IconButton(
-                    iconSize: 30,
-                    color: _accent,
+                    iconSize: 28,
+                    color: soft,
                     onPressed: () => _player.seek(
                       _player.position + const Duration(seconds: 30),
                     ),
                     icon: const Icon(Icons.forward_30_rounded),
                   ),
                   IconButton(
-                    iconSize: 32,
-                    color: _accent,
+                    iconSize: 30,
+                    color: light,
+                    disabledColor: Colors.white24,
                     onPressed: _index < _chapters.length - 1
                         ? () => _play(_index + 1)
                         : null,
@@ -558,11 +757,71 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
     );
   }
 
+  /// "− 1.25× +": steps the reading speed between 0.5× and 2×.
+  Widget _speedControl() {
+    final List<double> all = AudiobookProgressStore.speeds;
+    final String label =
+        '${_speed.toString().replaceFirst(RegExp(r'\.0$'), '')}×';
+    Widget step(IconData icon, int direction) {
+      final int next = all.indexOf(_speed) + direction;
+      final bool enabled = next >= 0 && next < all.length;
+      return InkResponse(
+        radius: 18,
+        onTap: enabled ? () => _stepSpeed(direction) : null,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(
+            icon,
+            size: 18,
+            color: enabled ? Colors.white : Colors.white24,
+          ),
+        ),
+      );
+    }
+
+    return Tooltip(
+      message: libraryTabText('speed'),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(AppRadius.radius20),
+        ),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              step(Icons.remove_rounded, -1),
+              SizedBox(
+                width: 46,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  transitionBuilder: (Widget child, Animation<double> a) =>
+                      ScaleTransition(scale: a, child: child),
+                  child: Text(
+                    label,
+                    key: ValueKey<double>(_speed),
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.leafGreen,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              step(Icons.add_rounded, 1),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showChapters() {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: context.appCard,
+      backgroundColor: _dark ? AppColors.cardDark : AppColors.card,
       builder: (BuildContext sheet) => ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(
@@ -623,8 +882,7 @@ class _Paragraph extends StatefulWidget {
     required this.range,
     required this.current,
     required this.style,
-    required this.accent,
-    required this.onAccent,
+    required this.dark,
     required this.onSeek,
   });
 
@@ -632,8 +890,7 @@ class _Paragraph extends StatefulWidget {
   final (int, int) range;
   final ValueNotifier<int> current;
   final TextStyle style;
-  final Color accent;
-  final Color onAccent;
+  final bool dark;
   final ValueChanged<double> onSeek;
 
   @override
@@ -653,8 +910,9 @@ class _ParagraphState extends State<_Paragraph> {
     final (int a, int b) = widget.range;
     _taps = List<TapGestureRecognizer>.generate(
       b - a,
-      (int i) => TapGestureRecognizer()
-        ..onTap = () => widget.onSeek(widget.transcript.words[a + i].start),
+      (int i) =>
+          TapGestureRecognizer()
+            ..onTap = () => widget.onSeek(widget.transcript.words[a + i].start),
     );
     _state = _stateFor(widget.current.value);
     widget.current.addListener(_onWord);
@@ -685,15 +943,18 @@ class _ParagraphState extends State<_Paragraph> {
   Widget build(BuildContext context) {
     final (int a, int b) = widget.range;
     final bool active = _state >= a && _state < b;
-    final TextStyle read = widget.style.copyWith(color: widget.accent);
+    final bool dark = widget.dark;
+
+    // Read words fade to a soft green, the spoken word sits on a leaf-green
+    // marker, and words still to come keep the full text colour.
+    final TextStyle read = widget.style.copyWith(
+      color: dark ? AppColors.primary400 : AppColors.primary700,
+    );
     final TextStyle unread = widget.style;
     final TextStyle now = widget.style.copyWith(
-      color: widget.onAccent,
+      color: AppColors.libraryGreen,
       background: Paint()
-        ..color = widget.accent
-        ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = 6
-        ..style = PaintingStyle.fill,
+        ..color = dark ? AppColors.primary400 : AppColors.primary300,
     );
 
     final List<InlineSpan> spans = <InlineSpan>[];
@@ -710,16 +971,30 @@ class _ParagraphState extends State<_Paragraph> {
           recognizer: _taps[i - a],
         ),
       );
-      if (i < b - 1) spans.add(TextSpan(text: ' ', style: unread));
+      if (i < b - 1) {
+        spans.add(TextSpan(text: ' ', style: i < _state ? read : unread));
+      }
     }
 
-    return AnimatedOpacity(
+    return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      opacity: active || _state == -1 ? 1 : 0.75,
-      child: Text.rich(
-        TextSpan(children: spans),
-        textAlign: TextAlign.start,
+      curve: Curves.easeOut,
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: active
+            ? (dark
+                  ? AppColors.surfaceDark
+                  : AppColors.primary50.withValues(alpha: 0.7))
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.radius12),
+        border: BorderDirectional(
+          start: BorderSide(
+            color: active ? AppColors.leafGreen : Colors.transparent,
+            width: 3,
+          ),
+        ),
       ),
+      child: Text.rich(TextSpan(children: spans)),
     );
   }
 }

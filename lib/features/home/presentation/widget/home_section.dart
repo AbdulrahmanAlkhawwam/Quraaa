@@ -82,9 +82,15 @@ class HomeSection extends StatelessWidget {
                   const SizedBox(width: AppSpacing.spacing16),
               itemBuilder: (BuildContext context, int index) {
                 final HomeBookEntity book = books[index];
-                return HomeBookCard(
-                  book: book,
-                  onTap: () => onBookTap?.call(book),
+                return AppEntrance(
+                  index: index,
+                  axis: Axis.horizontal,
+                  child: AppPressable(
+                    child: HomeBookCard(
+                      book: book,
+                      onTap: () => onBookTap?.call(book),
+                    ),
+                  ),
                 );
               },
             ),

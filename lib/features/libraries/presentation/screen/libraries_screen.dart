@@ -157,7 +157,11 @@ class _LibrariesPagedGrid extends StatelessWidget {
       ),
       builderDelegate: PagedChildBuilderDelegate<LibraryEntity>(
         itemBuilder: (BuildContext context, LibraryEntity library, int index) {
-          return _LibraryCard(library: library);
+          // Stagger the first rows; later pages only by column.
+          return AppEntrance(
+            index: index < 6 ? index : index % 2,
+            child: AppPressable(child: _LibraryCard(library: library)),
+          );
         },
         firstPageErrorIndicatorBuilder: (_) => _ErrorIndicator(
           message: cubit.state.errorMessage ??
@@ -205,6 +209,8 @@ class _LibraryCard extends StatelessWidget {
                     : library.headerImage,
                 width: double.infinity,
                 fit: BoxFit.cover,
+                // Covers are portrait with the name at the top: keep it visible.
+                alignment: Alignment.topCenter,
                 errorWidget: Container(
                   color: context.appSubtleSurface,
                   child: const Center(

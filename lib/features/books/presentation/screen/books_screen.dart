@@ -208,9 +208,14 @@ class _CatalogBody extends StatelessWidget {
                 ),
                 itemBuilder: (BuildContext context, int index) {
                   final Book book = state.books[index];
-                  return BookCard(
-                    book: book,
-                    onTap: () => _openBookDetails(context, book),
+                  return AppEntrance(
+                    index: index < 9 ? index : index % 3,
+                    child: AppPressable(
+                      child: BookCard(
+                        book: book,
+                        onTap: () => _openBookDetails(context, book),
+                      ),
+                    ),
                   );
                 },
               ),
