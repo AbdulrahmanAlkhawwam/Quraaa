@@ -23,6 +23,7 @@ import '../../features/auth/presentation/screen/register_screen.dart';
 import '../../features/auth/data/data_sources/auth_local_data_source.dart';
 import '../../features/home/presentation/screen/stores_screen.dart';
 import '../../features/libraries/domain/entities/library_entity.dart';
+import '../../features/libraries/presentation/logic/library_tabs_cubit.dart';
 import '../../features/libraries/presentation/screen/libraries_screen.dart';
 import '../../features/libraries/presentation/screen/library_details_screen.dart';
 import '../../features/libraries/presentation/screen/author_details_screen.dart';
@@ -198,8 +199,15 @@ GoRouter buildAppRouter({
           final String libraryId = state.pathParameters['libraryId']!;
           final LibraryEntity? library = state.extra as LibraryEntity?;
 
-          return BlocProvider<LibraryDetailsCubit>(
-            create: (_) => sl<LibraryDetailsCubit>(param1: libraryId),
+          return MultiBlocProvider(
+            providers: <BlocProvider<dynamic>>[
+              BlocProvider<LibraryDetailsCubit>(
+                create: (_) => sl<LibraryDetailsCubit>(param1: libraryId),
+              ),
+              BlocProvider<LibraryTabsCubit>(
+                create: (_) => sl<LibraryTabsCubit>(param1: libraryId),
+              ),
+            ],
             child: LibraryDetailsScreen(library: library),
           );
         },

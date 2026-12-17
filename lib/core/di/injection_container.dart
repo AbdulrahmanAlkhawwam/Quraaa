@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -69,6 +71,8 @@ import '../../features/profile/domain/entities/profile.dart';
 import '../../features/home/home.dart';
 import '../../features/book_engagement/book_engagement.dart';
 import '../../features/purchases/purchases.dart';
+import '../../features/libraries/data/data_sources/library_tabs_remote_data_source.dart';
+import '../../features/libraries/presentation/logic/library_tabs_cubit.dart';
 import '../../features/libraries/data/data_sources/authors_remote_data_source.dart';
 import '../../features/libraries/data/repositories/authors_repository_impl.dart';
 import '../../features/libraries/domain/repositories/authors_repository.dart';
@@ -210,8 +214,12 @@ void registerCoreDependencies() {
       authLocalDataSource: sl<AuthLocalDataSource>(),
       userLocalDataSource: sl<UserLocalDataSource>(),
       userContextProvider: sl<UserContextProvider>(),
-      afterAuthentication: () =>
-          sl<ProfileBootstrapService>().refreshAfterLogin(),
+      afterAuthentication: () async {
+        // Register for push now: at app start the user was still a guest,
+        // so the startup registration was rejected.
+        unawaited(_registerPushDevice());
+        await sl<ProfileBootstrapService>().refreshAfterLogin();
+      },
       afterSessionExpired: () =>
           sl<ProfileLocalDataSource>().clearCachedProfile(),
     ),
@@ -647,10 +655,8 @@ void registerFeatureDependencies() {
     () => AuthorsRepositoryImpl(sl<AuthorsRemoteDataSource>()),
   );
   sl.registerFactoryParam<AuthorDetailsCubit, String, void>(
-    (String authorId, _) => AuthorDetailsCubit(
-      sl<AuthorsRepository>(),
-      authorId,
-    ),
+    (String authorId, _) =>
+        AuthorDetailsCubit(sl<AuthorsRepository>(), authorId),
   );
   // Library details feature
   sl.registerLazySingleton<LibraryDetailsRemoteDataSource>(
@@ -669,6 +675,17 @@ void registerFeatureDependencies() {
     (String libraryId, _) => LibraryDetailsCubit(
       libraryId: libraryId,
       getLibraryBooksUseCase: sl<GetLibraryBooksUseCase>(),
+    ),
+  );
+
+  sl.registerLazySingleton<LibraryTabsRemoteDataSource>(
+    () => LibraryTabsRemoteDataSource(sl<HttpHelper>()),
+  );
+
+  sl.registerFactoryParam<LibraryTabsCubit, String, void>(
+    (String libraryId, _) => LibraryTabsCubit(
+      libraryId: libraryId,
+      dataSource: sl<LibraryTabsRemoteDataSource>(),
     ),
   );
 
@@ -890,13 +907,9 @@ void registerFeatureDependencies() {
   }
 
   if (!sl.isRegistered<PurchasesRemoteDataSource>()) {
-    sl.registerLazySingleton<FlutterSecureStorage>(
-      FlutterSecureStorage.new,
-    );
+    sl.registerLazySingleton<FlutterSecureStorage>(FlutterSecureStorage.new);
     sl.registerLazySingleton<PurchaseCacheKeyStore>(
-      () => FlutterSecurePurchaseCacheKeyStore(
-        sl<FlutterSecureStorage>(),
-      ),
+      () => FlutterSecurePurchaseCacheKeyStore(sl<FlutterSecureStorage>()),
     );
     sl.registerLazySingleton<SecurePurchaseBookDataSource>(
       () => SecurePurchaseBookDataSourceImpl(
@@ -950,23 +963,24 @@ void registerFeatureDependencies() {
     sl.registerLazySingleton<BookEngagementRepository>(
       () => BookEngagementRepositoryImpl(sl<BookEngagementRemoteDataSource>()),
     );
-    sl.registerFactoryParam<BookEngagementCubit, String, void>(
-      (String bookId, _) {
-        final BookEngagementRepository repository =
-            sl<BookEngagementRepository>();
-        return BookEngagementCubit(
-          bookId: bookId,
-          getComments: GetBookCommentsUseCase(repository),
-          getRating: GetBookRatingUseCase(repository),
-          getReportReasons: GetBookReportReasonsUseCase(repository),
-          getMyReview: GetMyBookReviewUseCase(repository),
-          addReview: AddBookReviewUseCase(repository),
-          updateReview: UpdateBookReviewUseCase(repository),
-          deleteReview: DeleteBookReviewUseCase(repository),
-          reportBook: ReportBookUseCase(repository),
-        );
-      },
-    );
+    sl.registerFactoryParam<BookEngagementCubit, String, void>((
+      String bookId,
+      _,
+    ) {
+      final BookEngagementRepository repository =
+          sl<BookEngagementRepository>();
+      return BookEngagementCubit(
+        bookId: bookId,
+        getComments: GetBookCommentsUseCase(repository),
+        getRating: GetBookRatingUseCase(repository),
+        getReportReasons: GetBookReportReasonsUseCase(repository),
+        getMyReview: GetMyBookReviewUseCase(repository),
+        addReview: AddBookReviewUseCase(repository),
+        updateReview: UpdateBookReviewUseCase(repository),
+        deleteReview: DeleteBookReviewUseCase(repository),
+        reportBook: ReportBookUseCase(repository),
+      );
+    });
   }
 
   if (!sl.isRegistered<FavoriteBooksRemoteDataSource>()) {
@@ -1189,6 +1203,14 @@ void registerFeatureDependencies() {
 
 void registerTestDependencies() {
   // Register test doubles here when needed.
+}
+
+/// Registers this device for push without ever failing the caller (Firebase
+/// may be unavailable, e.g. in builds without google-services.json).
+Future<void> _registerPushDevice() async {
+  try {
+    await sl<FirebaseMessagingService>().registerDeviceToken();
+  } catch (_) {}
 }
 
 /// Initializes notifications and FCM after Firebase has been set up.
