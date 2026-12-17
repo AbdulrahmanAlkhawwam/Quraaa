@@ -55,7 +55,7 @@ extension AppThemeX on BuildContext {
   Color get appSubtleSurface =>
       isDark ? AppColors.surfaceDark : AppColors.primary50;
 
-  Color get appBorder => isDark ? AppColors.outlineDark : AppColors.primary100;
+  Color get appBorder => isDark ? AppColors.outlineDark : AppColors.paperBorder;
 
   Color get appTextPrimary => colors.onSurface;
 

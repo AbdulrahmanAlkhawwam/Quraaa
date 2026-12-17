@@ -21,8 +21,8 @@ class LibraryDetailsBookCard extends StatelessWidget {
             SizedBox(
               width: 90,
               height: 140,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.radius4),
+              child: AppBookCover(
+                radius: AppRadius.radius8,
                 child: ColoredBox(
                   color: context.appSubtleSurface,
                   child: book.coverImageUrl.isNotEmpty

@@ -164,12 +164,14 @@ class _LibrariesPagedGrid extends StatelessWidget {
           );
         },
         firstPageErrorIndicatorBuilder: (_) => _ErrorIndicator(
-          message: cubit.state.errorMessage ??
+          message:
+              cubit.state.errorMessage ??
               LocalizationConstants.errorsNoInternetMessageKey.tr(),
           onRetry: cubit.state.pagingController.retryLastFailedRequest,
         ),
         newPageErrorIndicatorBuilder: (_) => _ErrorIndicator(
-          message: cubit.state.errorMessage ??
+          message:
+              cubit.state.errorMessage ??
               LocalizationConstants.errorsNoInternetMessageKey.tr(),
           onRetry: cubit.state.pagingController.retryLastFailedRequest,
         ),
@@ -195,32 +197,56 @@ class _LibraryCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: context.appCard,
-          borderRadius: BorderRadius.circular(AppRadius.radius16),
-          boxShadow: AppShadows.elevation1,
+          borderRadius: BorderRadius.circular(AppRadius.radius20),
+          border: Border.all(color: context.appBorder),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: AppColors.libraryGreen.withValues(
+                alpha: context.isDark ? 0.0 : 0.07,
+              ),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Expanded(
-              child: AppImage(
-                library.libraryImage.isNotEmpty
-                    ? library.libraryImage
-                    : library.headerImage,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                // Covers are portrait with the name at the top: keep it visible.
-                alignment: Alignment.topCenter,
-                errorWidget: Container(
-                  color: context.appSubtleSurface,
-                  child: const Center(
-                    child: Icon(
-                      Icons.store_outlined,
-                      color: AppColors.primary600,
-                      size: 48,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  AppImage(
+                    library.libraryImage.isNotEmpty
+                        ? library.libraryImage
+                        : library.headerImage,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    // Covers are portrait with the name at the top: keep it visible.
+                    alignment: Alignment.topCenter,
+                    errorWidget: Container(
+                      color: context.appSubtleSurface,
+                      child: const Center(
+                        child: Icon(
+                          Icons.store_outlined,
+                          color: AppColors.primary600,
+                          size: 48,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  // Soft shade where the image meets the text.
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment(0, 0.4),
+                        end: Alignment.bottomCenter,
+                        colors: <Color>[Colors.transparent, Color(0x33000000)],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(
@@ -230,21 +256,36 @@ class _LibraryCard extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     library.libraryName,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: context.appTextPrimary,
-                      fontWeight: FontWeight.w600,
+                    style: AppTextStyles.titleMedium.copyWith(
+                      fontSize: 17,
+                      color: context.isDark
+                          ? AppColors.textPrimaryDark
+                          : AppColors.libraryGreen,
+                      fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: AppSpacing.spacing4),
-                  Text(
-                    library.location,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: context.appTextSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: <Widget>[
+                      const Icon(
+                        Icons.location_on_rounded,
+                        size: 15,
+                        color: AppColors.gold,
+                      ),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text(
+                          library.location,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: context.appTextSecondary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.spacing4),
                   Text(

@@ -22,8 +22,7 @@ class HomeBookCard extends StatelessWidget {
           children: <Widget>[
             AspectRatio(
               aspectRatio: 3 / 4,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.radius16),
+              child: AppBookCover(
                 child: book.coverImageUrl.isEmpty
                     ? const _BookCoverFallback()
                     : AppImage(
@@ -36,10 +35,12 @@ class HomeBookCard extends StatelessWidget {
                       ),
               ),
             ),
-            const SizedBox(height: AppSpacing.spacing10),
+            const SizedBox(height: AppSpacing.spacing12),
             Text(
               book.title,
-              style: AppTextStyles.bodyMedium.copyWith(
+              style: AppTextStyles.titleMedium.copyWith(
+                fontSize: 16,
+                height: 1.25,
                 color: context.appTextPrimary,
                 fontWeight: FontWeight.w600,
               ),
