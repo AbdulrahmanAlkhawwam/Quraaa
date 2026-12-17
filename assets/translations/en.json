@@ -39,6 +39,7 @@
     "nav": {
       "home": "Home",
       "libraries": "Libraries",
+      "authors": "Authors",
       "user_books": "Books",
       "audio_book": "Audio Book",
       "ai": "AI",
@@ -51,6 +52,8 @@
     },
     "drawer": {
       "welcome": "Welcome",
+      "shortcuts": "Shortcuts",
+      "account": "Account",
       "user": "Katateeb User",
       "profile": "Profile",
       "bookmarks": "Bookmarks",
@@ -661,7 +664,7 @@
       "getNewBadge": "Get New Badge",
       "upgradeLevel": "Upgrade Level"
     },
-    "searchHint": "Search in setting !",
+    "searchHint": "Search settings",
     "profile": {
       "myPersonalInformation": "My Personal Information",
       "myLocations": "My Locations",
@@ -1065,6 +1068,10 @@
     "trending": "Trending",
     "recent": "Recent",
     "clear": "Clear",
+    "all": "All",
+    "no_results": "Nothing found",
+    "no_results_hint": "Try another word, or a writer's name",
+    "explore": "Explore by topic",
     "browse_categories": {
       "title": "Browse Categories",
       "description": "Discover books by exploring different categories and genres."
@@ -1193,5 +1200,36 @@
       "summarize": "Summarize this book",
       "main_titles": "Main headings"
     }
+  },
+  "authors_tab": {
+    "title": "Authors",
+    "subtitle": "{count} writers in the catalogue",
+    "books": "{count} books",
+    "one_book": "1 book",
+    "search": "Search authors",
+    "empty": "No authors match your search"
+  },
+  "libraries_tab": {
+    "subtitle": "Bookshops and libraries to explore",
+    "search": "Search books, authors and libraries",
+    "visit": "Visit"
+  },
+  "badges_screen": {
+    "title": "My Badges",
+    "subtitle": "{count} of {total} earned",
+    "earned": "Earned",
+    "locked": "Locked",
+    "first_book": "First book",
+    "first_book_d": "You finished your first book",
+    "listener": "Good listener",
+    "listener_d": "Listened to an audiobook to the end",
+    "streak": "7-day streak",
+    "streak_d": "Read every day for a week",
+    "explorer": "Explorer",
+    "explorer_d": "Visited three libraries",
+    "night_owl": "Night owl",
+    "night_owl_d": "Read after midnight",
+    "scholar": "Scholar",
+    "scholar_d": "Finish ten books"
   }
 }

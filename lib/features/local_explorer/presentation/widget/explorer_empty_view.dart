@@ -5,7 +5,6 @@ import '../../../../core/utils/extensions/app_context.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/localization/localization_constants.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 
 class ExplorerEmptyView extends StatelessWidget {

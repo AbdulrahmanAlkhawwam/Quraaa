@@ -53,13 +53,6 @@ class _BooksView extends StatelessWidget {
         isGuest: isGuest,
       ),
       backgroundColor: context.isDark ? context.appBackground : Colors.white,
-      bottomNavigationBar: HomeBottomNav(
-        currentIndex: 2,
-        isGuest: isGuest,
-        onTap: (_, String route) {
-          if (route != AppRoutes.userBooks) context.goTo(route);
-        },
-      ),
       body: SafeArea(
         bottom: false,
         child: Column(

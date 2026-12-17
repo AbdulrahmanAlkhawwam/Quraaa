@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/localization/localization_constants.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'settings_palette.dart';
 
 class SettingsSearchBar extends StatelessWidget {
@@ -20,47 +21,38 @@ class SettingsSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SettingsPalette palette = SettingsPalette.of(context);
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide(color: c, width: w),
+    );
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(40, 30, 40, 22),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: TextField(
         controller: controller,
         focusNode: focusNode,
         onChanged: onChanged,
         textAlignVertical: TextAlignVertical.center,
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: palette.text,
-            ),
+        style: TextStyle(fontSize: 15, color: palette.text),
         decoration: InputDecoration(
+          isDense: true,
           hintText: LocalizationConstants.settingsSearchHintKey.tr(),
-          hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: palette.inactiveIcon,
-                fontWeight: FontWeight.w500,
-              ),
-          suffixIcon: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 20),
+          hintStyle: TextStyle(fontSize: 15, color: palette.inactiveIcon),
+          prefixIcon: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
             child: HugeIcon(
               icon: HugeIcons.strokeRoundedSearch01,
               color: palette.inactiveIcon,
-              size: 31,
+              size: 20,
             ),
           ),
-          suffixIconConstraints: const BoxConstraints(minWidth: 58),
+          prefixIconConstraints: const BoxConstraints(minWidth: 44),
           filled: true,
           fillColor: palette.searchFill,
-          contentPadding: const EdgeInsetsDirectional.fromSTEB(28, 18, 12, 18),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(34),
-            borderSide: BorderSide(color: palette.border),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(34),
-            borderSide: BorderSide(color: palette.border),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(34),
-            borderSide: BorderSide(color: palette.accent, width: 1.4),
-          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+          border: border(palette.border),
+          enabledBorder: border(palette.border),
+          focusedBorder: border(AppColors.primary600, 1.4),
         ),
       ),
     );

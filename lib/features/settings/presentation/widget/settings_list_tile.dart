@@ -16,38 +16,81 @@ class SettingsListTile extends StatelessWidget {
   final SettingsSection section;
   final VoidCallback onTap;
 
+  static List<List<dynamic>> iconFor(String id) {
+    return switch (id) {
+      'my_personal_information' => HugeIcons.strokeRoundedUserAccount,
+      'my_locations' => HugeIcons.strokeRoundedLocation01,
+      'payment_information' => HugeIcons.strokeRoundedCreditCard,
+      'my_personal_files' => HugeIcons.strokeRoundedFolder01,
+      'my_badges' => HugeIcons.strokeRoundedAward02,
+      'account_type' => HugeIcons.strokeRoundedCrown,
+      'change_password' => HugeIcons.strokeRoundedLockPassword,
+      'appearance' => HugeIcons.strokeRoundedPaintBoard,
+      'notification_management' => HugeIcons.strokeRoundedNotification03,
+      'security_manage' => HugeIcons.strokeRoundedShield01,
+      'languages' => HugeIcons.strokeRoundedLanguageSkill,
+      'my_books' => HugeIcons.strokeRoundedBooks02,
+      'downloads' => HugeIcons.strokeRoundedDownload04,
+      'ai_text_tools' => HugeIcons.strokeRoundedSparkles,
+      'wishlist' => HugeIcons.strokeRoundedFavourite,
+      'collections' => HugeIcons.strokeRoundedBookmark01,
+      'recent_badges' => HugeIcons.strokeRoundedMedal01,
+      'achievement_levels' => HugeIcons.strokeRoundedChartIncrease,
+      'my_orders' => HugeIcons.strokeRoundedShoppingBag02,
+      'my_sells' => HugeIcons.strokeRoundedSaleTag02,
+      'my_listings' => HugeIcons.strokeRoundedStore01,
+      'reading_time' => HugeIcons.strokeRoundedTime04,
+      'last_opened_books' => HugeIcons.strokeRoundedBookOpen01,
+      _ => HugeIcons.strokeRoundedSettings02,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final SettingsPalette palette = SettingsPalette.of(context);
 
-    return Material(
-      color: palette.card,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  section.labelKey.tr(),
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: palette.secondaryText,
-                        fontWeight: FontWeight.w500,
-                      ),
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: palette.accent.withValues(
+                  alpha: palette.isDark ? 0.16 : 0.1,
+                ),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Center(
+                child: HugeIcon(
+                  icon: iconFor(section.id),
+                  color: palette.active,
+                  size: 19,
                 ),
               ),
-              HugeIcon(
-                icon: context.isRTL
-                    ? HugeIcons.strokeRoundedArrowLeft01
-                    : HugeIcons.strokeRoundedArrowRight01,
-                color: palette.inactiveIcon,
-                size: 24,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                section.labelKey.tr(),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: palette.text,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ],
-          ),
+            ),
+            HugeIcon(
+              icon: context.isRTL
+                  ? HugeIcons.strokeRoundedArrowLeft01
+                  : HugeIcons.strokeRoundedArrowRight01,
+              color: palette.inactiveIcon,
+              size: 18,
+            ),
+          ],
         ),
       ),
     );

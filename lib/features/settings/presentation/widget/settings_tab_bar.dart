@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/settings_tab.dart';
 import 'settings_palette.dart';
 
@@ -19,7 +20,7 @@ class SettingsTabBar extends StatelessWidget {
 
   List<List<dynamic>> _iconForKey(String key) {
     return switch (key) {
-      'user' => HugeIcons.strokeRoundedId,
+      'user' => HugeIcons.strokeRoundedUser,
       'library' => HugeIcons.strokeRoundedLibrary,
       'trophy' => HugeIcons.strokeRoundedAward02,
       'clock' => HugeIcons.strokeRoundedClock01,
@@ -32,68 +33,50 @@ class SettingsTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final SettingsPalette palette = SettingsPalette.of(context);
 
-    return Container(
-      height: 66,
-      decoration: BoxDecoration(
-        color: palette.background,
-        border: Border(
-          bottom: BorderSide(color: palette.border.withOpacity(0.45)),
-        ),
-      ),
-      padding: const EdgeInsetsDirectional.fromSTEB(22, 8, 22, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         children: tabs.map((SettingsTab tab) {
           final bool isActive = tab.id == activeTab.id;
-
-          return Expanded(
-            flex: isActive ? 3 : 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: InkWell(
-                onTap: () => onTabChanged(tab),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(8),
+          final Color fg = isActive ? Colors.white : palette.secondaryText;
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: GestureDetector(
+              onTap: () => onTabChanged(tab),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: isActive ? AppColors.primary600 : palette.card,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: isActive ? AppColors.primary600 : palette.border,
+                  ),
                 ),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  decoration: BoxDecoration(
-                    color: isActive ? palette.card : Colors.transparent,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    HugeIcon(
+                      icon: _iconForKey(tab.iconKey),
+                      color: fg,
+                      size: 18,
                     ),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      HugeIcon(
-                        icon: _iconForKey(tab.iconKey),
-                        color: isActive ? palette.active : palette.inactiveIcon,
-                        size: 22,
+                    const SizedBox(width: 6),
+                    Text(
+                      tab.labelKey.tr(),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: fg,
+                        fontWeight: isActive
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
-                      if (isActive) ...<Widget>[
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            tab.labelKey.tr(),
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: palette.active,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -17,9 +17,7 @@ import '../../domain/entities/home_book_entity.dart';
 import '../logic/home_bloc.dart';
 import '../widget/home_app_bar.dart';
 
-import '../widget/home_drawer.dart';
 import '../widget/home_order_status_card.dart';
-import '../widget/home_quick_actions.dart';
 import '../widget/home_section.dart';
 import '../widget/home_pick_of_day.dart';
 
@@ -35,8 +33,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  int _selectedIndex = 0;
-  int _previousIndex = 0;
   bool _checkoutSuccessShown = false;
 
   @override
@@ -100,17 +96,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _onNavItemTapped(int index, String route) {
-    setState(() {
-      _previousIndex = _selectedIndex;
-      _selectedIndex = index;
-    });
-
-    if (route != AppRoutes.home) {
-      context.goTo(route);
-    }
-  }
-
   void _showNotificationSnackBar(BuildContext context, HomeState state) {
     context.showSuccessSnackBar(
       message: Message(
@@ -144,25 +129,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             backgroundColor: context.isDark ? null : Colors.white,
             extendBody: true,
             extendBodyBehindAppBar: true,
-            drawer: HomeDrawer(
-              isGuest: context.watch<HomeBloc>().state.isGuest,
-            ),
             appBar: _buildAppBar(),
-            body: Stack(
-              children: <Widget>[
-                _buildBody(),
-                PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom: 0,
-                  child: HomeBottomNav(
-                    currentIndex: _selectedIndex,
-                    isGuest: context.watch<HomeBloc>().state.isGuest,
-                    onTap: _onNavItemTapped,
-                  ),
-                ),
-              ],
-            ),
+            body: const _HomeFeed(),
           ),
         ),
       ),
@@ -180,55 +148,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       profileImageIsFile: true,
       isGuest: homeState.isGuest,
       hasCartItems: hasCartItems,
-    );
-  }
-
-  Widget _buildBody() {
-    final List<Widget> pages = <Widget>[
-      const _HomeFeed(),
-      const _PlaceholderPage(
-        titleKey: LocalizationConstants.homeNavLibrariesKey,
-      ),
-      const _PlaceholderPage(
-        titleKey: LocalizationConstants.homeNavUserBooksKey,
-      ),
-      const _PlaceholderPage(
-        titleKey: LocalizationConstants.homeNavAudioBookKey,
-      ),
-      const _PlaceholderPage(titleKey: LocalizationConstants.homeNavCartKey),
-    ];
-
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 360),
-      reverseDuration: const Duration(milliseconds: 260),
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        final int currentIndex = (child.key as ValueKey<int>).value;
-        final int direction = currentIndex > _previousIndex ? 1 : -1;
-        return SlideTransition(
-          position:
-              Tween<Offset>(
-                begin: Offset(direction * 0.10, 0),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                  reverseCurve: Curves.easeInCubic,
-                ),
-              ),
-          child: FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.985, end: 1).animate(animation),
-              child: child,
-            ),
-          ),
-        );
-      },
-      child: KeyedSubtree(
-        key: ValueKey<int>(_selectedIndex),
-        child: pages[_selectedIndex],
-      ),
     );
   }
 }
@@ -354,12 +273,6 @@ class _HomeFeed extends StatelessWidget {
             const SliverToBoxAdapter(
               child: SizedBox(height: AppSpacing.spacing16),
             ),
-            const SliverToBoxAdapter(
-              child: AppEntrance(index: 2, child: HomeQuickActions()),
-            ),
-            const SliverToBoxAdapter(
-              child: SizedBox(height: AppSpacing.spacing24),
-            ),
             SliverToBoxAdapter(
               child: HomeAuthorsRow(
                 books: <HomeBookEntity>[
@@ -434,8 +347,8 @@ class _HomeSearchBar extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 54,
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
+          height: 52,
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 7, 0),
           decoration: BoxDecoration(
             color: context.appCard,
             borderRadius: BorderRadius.circular(18),
@@ -446,13 +359,14 @@ class _HomeSearchBar extends StatelessWidget {
               HugeIcon(
                 icon: HugeIcons.strokeRoundedSearch01,
                 color: context.appTextTertiary,
-                size: 22,
+                size: 20,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   LocalizationConstants.homeSearchHintKey.tr(),
-                  style: AppTextStyles.bodyLarge.copyWith(
+                  style: TextStyle(
+                    fontSize: 15,
                     color: context.appTextTertiary,
                   ),
                   maxLines: 1,
@@ -462,70 +376,18 @@ class _HomeSearchBar extends StatelessWidget {
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
-                  color: context.appSubtleSurface,
-                  borderRadius: BorderRadius.circular(12),
+                decoration: const BoxDecoration(
+                  color: AppColors.primary600,
+                  shape: BoxShape.circle,
                 ),
-                child: HugeIcon(
-                  icon: HugeIcons.strokeRoundedFilterHorizontal,
-                  color: context.isDark
-                      ? AppColors.primary300
-                      : AppColors.primary600,
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Simple placeholder page for tabs that are not yet implemented.
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.titleKey});
-
-  final String titleKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final String title = titleKey.tr();
-    final List<Color> backgroundColors = context.isDark
-        ? <Color>[AppColors.neutralBackgroundDark, AppColors.surfaceDark]
-        : <Color>[AppColors.neutralBackground, AppColors.primary50];
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: backgroundColors,
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
-      child: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const FlutterLogo(size: 120),
-              const SizedBox(height: AppSpacing.spacing24),
-              Text(
-                LocalizationConstants.homeFeatureWelcomeToKey.tr(
-                  namedArgs: <String, String>{'title': title},
-                ),
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: context.appTextPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.spacing12),
-              Text(
-                LocalizationConstants.homeFeatureUnderDevelopmentKey.tr(),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: context.appTextSecondary,
+                child: Center(
+                  child: HugeIcon(
+                    icon: context.isRTL
+                        ? HugeIcons.strokeRoundedArrowLeft02
+                        : HugeIcons.strokeRoundedArrowRight02,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                 ),
               ),
             ],

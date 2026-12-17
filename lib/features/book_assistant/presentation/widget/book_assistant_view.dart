@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/constants/app_routes.dart';
 import '../../../../core/shared.dart';
 import '../../../home/home.dart';
 import '../../domain/entities/assistant_book.dart';
@@ -56,12 +55,6 @@ class _BookAssistantViewState extends State<BookAssistantView> {
           key: _scaffoldKey,
           backgroundColor: background,
           endDrawer: const _AssistantHistoryDrawer(),
-          bottomNavigationBar: HomeBottomNav(
-            currentIndex: 3,
-            onTap: (_, String route) {
-              if (route != AppRoutes.bookAssistant) context.goTo(route);
-            },
-          ),
           appBar: HomeAppBar(
             isGuest: false,
             extraActions: <Widget>[

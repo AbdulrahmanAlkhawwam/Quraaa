@@ -4,6 +4,7 @@ import '../../domain/entities/settings_section.dart';
 import '../../domain/entities/settings_tab.dart';
 import 'settings_list_tile.dart';
 import 'settings_logout_button.dart';
+import 'settings_palette.dart';
 
 class SettingsSectionList extends StatelessWidget {
   const SettingsSectionList({
@@ -31,32 +32,40 @@ class SettingsSectionList extends StatelessWidget {
     ];
   }
 
-  Widget _buildGroup(List<SettingsSection> group) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: group.asMap().entries.map((MapEntry<int, SettingsSection> entry) {
-        final bool isFirst = entry.key == 0;
-        final bool isLast = entry.key == group.length - 1;
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+  Widget _buildGroup(BuildContext context, List<SettingsSection> group) {
+    final SettingsPalette palette = SettingsPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: palette.card,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: palette.border),
+          ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (!isFirst) const SizedBox(height: 2),
-              ClipRRect(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(isFirst ? 8 : 0),
-                  bottom: Radius.circular(isLast ? 8 : 0),
+              for (int i = 0; i < group.length; i++) ...<Widget>[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: 60,
+                    endIndent: 12,
+                    color: palette.divider,
+                  ),
+                SettingsListTile(
+                  section: group[i],
+                  onTap: () => onSectionTap(group[i]),
                 ),
-                child: SettingsListTile(
-                  section: entry.value,
-                  onTap: () => onSectionTap(entry.value),
-                ),
-              ),
+              ],
             ],
           ),
-        );
-      }).toList(),
+        ),
+      ),
     );
   }
 
@@ -65,19 +74,18 @@ class SettingsSectionList extends StatelessWidget {
     final List<List<SettingsSection>> groups = _groupedSections();
 
     return SliverList(
-      delegate: SliverChildListDelegate(
-        <Widget>[
-          const SizedBox(height: 30),
-          ...groups.map(_buildGroup).expand(
-                (Widget group) => <Widget>[group, const SizedBox(height: 30)],
-              ),
-          if (activeTab.id == 'profile') ...<Widget>[
-            const SizedBox(height: 200),
-            SettingsLogoutButton(onPressed: onLogoutTap),
-          ],
-          const SizedBox(height: 32),
+      delegate: SliverChildListDelegate(<Widget>[
+        const SizedBox(height: 16),
+        for (final List<SettingsSection> group in groups) ...<Widget>[
+          _buildGroup(context, group),
+          const SizedBox(height: 14),
         ],
-      ),
+        if (activeTab.id == 'profile') ...<Widget>[
+          const SizedBox(height: 10),
+          SettingsLogoutButton(onPressed: onLogoutTap),
+        ],
+        SizedBox(height: 32 + MediaQuery.paddingOf(context).bottom),
+      ]),
     );
   }
 }

@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/home/presentation/widget/tab_shell.dart';
+import '../../features/libraries/presentation/screen/authors_screen.dart';
 import '../../features/auth/presentation/screen/otp_verification_screen.dart';
 import '../../features/auth/presentation/screen/forgot_password_screen.dart';
 import '../../features/auth/presentation/screen/reset_password_screen.dart';
 import '../../features/auth/presentation/screen/change_password_screen.dart';
+import '../../features/settings/presentation/screen/badges_screen.dart';
 import '../../features/auth/presentation/screen/location_permission_screen.dart';
 import '../../features/auth/presentation/screen/notification_permission_screen.dart';
 import '../../features/home/presentation/screen/home_screen.dart';
@@ -76,8 +79,8 @@ GoRouter buildAppRouter({
 
       if (location == AppRoutes.cart) {
         try {
-          final bool isAuthenticated =
-              await sl<AuthLocalDataSource>().isAuthenticatedSession();
+          final bool isAuthenticated = await sl<AuthLocalDataSource>()
+              .isAuthenticatedSession();
           if (!isAuthenticated) {
             return AppRoutes.home;
           }
@@ -148,31 +151,75 @@ GoRouter buildAppRouter({
         path: AppRoutes.checkoutCancel,
         redirect: (context, state) => AppRoutes.cart,
       ),
-      GoRoute(
-        name: AppRoutes.home,
-        path: AppRoutes.home,
-        pageBuilder: (context, state) => _buildTabTransitionPage(
-          state: state,
-          tabIndex: 0,
-          child: MultiBlocProvider(
-            providers: <BlocProvider<dynamic>>[
-              BlocProvider<HomeBloc>(
-                create: (BuildContext context) =>
-                    sl<HomeBloc>()..add(const HomeStarted()),
+      // The five tabs share one frame, so the bottom bar and the drawer stay
+      // put while only the page inside changes.
+      ShellRoute(
+        builder: (context, state, child) =>
+            TabShell(location: state.uri.path, child: child),
+        routes: <RouteBase>[
+          GoRoute(
+            name: AppRoutes.home,
+            path: AppRoutes.home,
+            pageBuilder: (context, state) => _buildTabTransitionPage(
+              state: state,
+              tabIndex: 0,
+              child: MultiBlocProvider(
+                providers: <BlocProvider<dynamic>>[
+                  BlocProvider<HomeBloc>(
+                    create: (BuildContext context) =>
+                        sl<HomeBloc>()..add(const HomeStarted()),
+                  ),
+                  BlocProvider<CartBloc>(create: (_) => sl<CartBloc>()),
+                  BlocProvider<AccountOrdersCubit>(
+                    create: (_) => AccountOrdersCubit(
+                      sl<OrdersRepository>(),
+                      mode: AccountOrdersMode.purchases,
+                    )..load(),
+                  ),
+                ],
+                child: HomeScreen(showCheckoutSuccess: state.extra == true),
               ),
-              BlocProvider<CartBloc>(create: (_) => sl<CartBloc>()),
-              BlocProvider<AccountOrdersCubit>(
-                create: (_) => AccountOrdersCubit(
-                  sl<OrdersRepository>(),
-                  mode: AccountOrdersMode.purchases,
-                )..load(),
-              ),
-            ],
-            child: HomeScreen(
-              showCheckoutSuccess: state.extra == true,
             ),
           ),
-        ),
+          GoRoute(
+            name: AppRoutes.libraries,
+            path: AppRoutes.libraries,
+            pageBuilder: (context, state) => _buildTabTransitionPage(
+              state: state,
+              tabIndex: 1,
+              child: const LibrariesScreen(),
+            ),
+          ),
+          GoRoute(
+            name: AppRoutes.authors,
+            path: AppRoutes.authors,
+            pageBuilder: (context, state) => _buildTabTransitionPage(
+              state: state,
+              tabIndex: 2,
+              child: const AuthorsScreen(),
+            ),
+          ),
+          GoRoute(
+            name: AppRoutes.userBooks,
+            path: AppRoutes.userBooks,
+            pageBuilder: (context, state) => _buildTabTransitionPage(
+              state: state,
+              tabIndex: 3,
+              child: const UserBooksScreen(),
+            ),
+          ),
+          GoRoute(
+            name: AppRoutes.bookAssistant,
+            path: AppRoutes.bookAssistant,
+            pageBuilder: (context, state) => _buildTabTransitionPage(
+              state: state,
+              tabIndex: 4,
+              child: BookAssistantScreen(
+                data: state.extra as BookAssistantNavigationData?,
+              ),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         name: AppRoutes.stores,
@@ -181,15 +228,6 @@ GoRouter buildAppRouter({
           state: state,
           tabIndex: 1,
           child: const StoresScreen(),
-        ),
-      ),
-      GoRoute(
-        name: AppRoutes.libraries,
-        path: AppRoutes.libraries,
-        pageBuilder: (context, state) => _buildTabTransitionPage(
-          state: state,
-          tabIndex: 1,
-          child: const LibrariesScreen(),
         ),
       ),
       GoRoute(
@@ -238,20 +276,12 @@ GoRouter buildAppRouter({
           final String detailsId = listingId.isNotEmpty ? listingId : bookId;
 
           return BlocProvider<BookDetailsCubit>(
-            create: (_) => sl<BookDetailsCubit>()
-              ..load(detailsId: detailsId, fallbackBook: data?.book),
+            create: (_) =>
+                sl<BookDetailsCubit>()
+                  ..load(detailsId: detailsId, fallbackBook: data?.book),
             child: BookDetailsScreen(bookId: bookId, data: data),
           );
         },
-      ),
-      GoRoute(
-        name: AppRoutes.userBooks,
-        path: AppRoutes.userBooks,
-        pageBuilder: (context, state) => _buildTabTransitionPage(
-          state: state,
-          tabIndex: 2,
-          child: const UserBooksScreen(),
-        ),
       ),
       GoRoute(
         name: AppRoutes.sellBook,
@@ -280,17 +310,6 @@ GoRouter buildAppRouter({
         name: AppRoutes.favorites,
         path: AppRoutes.favorites,
         builder: (context, state) => const FavoriteBooksScreen(),
-      ),
-      GoRoute(
-        name: AppRoutes.bookAssistant,
-        path: AppRoutes.bookAssistant,
-        pageBuilder: (context, state) => _buildTabTransitionPage(
-          state: state,
-          tabIndex: 3,
-          child: BookAssistantScreen(
-            data: state.extra as BookAssistantNavigationData?,
-          ),
-        ),
       ),
       GoRoute(
         name: AppRoutes.profile,
@@ -430,6 +449,11 @@ GoRouter buildAppRouter({
         builder: (context, state) => const ChangePasswordScreen(),
       ),
       GoRoute(
+        name: AppRoutes.settingsBadges,
+        path: AppRoutes.settingsBadges,
+        builder: (context, state) => const BadgesScreen(),
+      ),
+      GoRoute(
         name: AppRoutes.notificationPermission,
         path: AppRoutes.notificationPermission,
         builder: (context, state) => const NotificationPermissionScreen(),
@@ -478,35 +502,36 @@ Page<void> _buildSoftTransitionPage({
     transitionDuration: const Duration(milliseconds: 360),
     reverseTransitionDuration: const Duration(milliseconds: 280),
     child: child,
-    transitionsBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      Widget child,
-    ) {
-      final Animation<double> curvedAnimation = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
+    transitionsBuilder:
+        (
+          BuildContext context,
+          Animation<double> animation,
+          Animation<double> secondaryAnimation,
+          Widget child,
+        ) {
+          final Animation<double> curvedAnimation = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
 
-      return FadeTransition(
-        opacity: curvedAnimation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: beginOffset,
-            end: Offset.zero,
-          ).animate(curvedAnimation),
-          child: ScaleTransition(
-            scale: Tween<double>(
-              begin: 0.985,
-              end: 1,
-            ).animate(curvedAnimation),
-            child: child,
-          ),
-        ),
-      );
-    },
+          return FadeTransition(
+            opacity: curvedAnimation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: beginOffset,
+                end: Offset.zero,
+              ).animate(curvedAnimation),
+              child: ScaleTransition(
+                scale: Tween<double>(
+                  begin: 0.985,
+                  end: 1,
+                ).animate(curvedAnimation),
+                child: child,
+              ),
+            ),
+          );
+        },
   );
 }
 
@@ -517,6 +542,7 @@ bool _isKnownRoute(String location) {
     AppRoutes.profile,
     AppRoutes.stores,
     AppRoutes.libraries,
+    AppRoutes.authors,
     AppRoutes.userBooks,
     AppRoutes.sellBook,
     AppRoutes.audioBooks,
@@ -534,6 +560,7 @@ bool _isKnownRoute(String location) {
     AppRoutes.settingsLocations,
     AppRoutes.settingsPersonalFiles,
     AppRoutes.settingsChangePassword,
+    AppRoutes.settingsBadges,
     AppRoutes.settingsAccountType,
     AppRoutes.subscriptionAccountType,
     AppRoutes.explorer,
