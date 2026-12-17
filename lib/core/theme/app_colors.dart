@@ -2,62 +2,62 @@ import 'package:flutter/material.dart';
 
 abstract class AppColors {
   // Primary Scale
-  static const Color primary50 = Color(0xFFF0F9EC);
-  static const Color primary100 = Color(0xFFE1F2D9);
-  static const Color primary200 = Color(0xFFD2ECC6);
-  static const Color primary300 = Color(0xFFB4DF9F);
-  static const Color primary400 = Color(0xFF97D279);
-  static const Color primary500 = Color(0xFF62A841);
-  static const Color primary600 = Color(0xFF3F7D27);
-  static const Color primary700 = Color(0xFF30651C);
-  static const Color primary800 = Color(0xFF234C13);
-  static const Color primary900 = Color(0xFF203913);
+  static const Color primary50 = Color(0xFFE8F5EE);
+  static const Color primary100 = Color(0xFFC9EBD8);
+  static const Color primary200 = Color(0xFF9BD8B8);
+  static const Color primary300 = Color(0xFF6CC496);
+  static const Color primary400 = Color(0xFF3DB077);
+  static const Color primary500 = Color(0xFF1FA463);
+  static const Color primary600 = Color(0xFF0F9D58);
+  static const Color primary700 = Color(0xFF0B8048);
+  static const Color primary800 = Color(0xFF086438);
+  static const Color primary900 = Color(0xFF054A29);
 
   // Neutral Scale
-  static const Color neutralBackground = Color(0xFFF7F4EC);
-  static const Color surface = Color(0xFFEDE8DC);
+  static const Color neutralBackground = Color(0xFFFFFFFF);
+  static const Color surface = Color(0xFFF3F4F6);
   static const Color card = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF1E2A16);
-  static const Color textSecondary = Color(0xFF56604D);
-  static const Color textTertiary = Color(0xFF8B8A7B);
-  static const Color neutralBackgroundDark = Color(0xFF0E130C);
-  static const Color surfaceDark = Color(0xFF162013);
-  static const Color cardDark = Color(0xFF1B2618);
-  static const Color textPrimaryDark = Color(0xFFF3F6EF);
-  static const Color textSecondaryDark = Color(0xFFC5CEC0);
-  static const Color textTertiaryDark = Color(0xFF8D9788);
-  static const Color outlineDark = Color(0xFF34412F);
+  static const Color textPrimary = Color(0xFF111827);
+  static const Color textSecondary = Color(0xFF4B5563);
+  static const Color textTertiary = Color(0xFF9CA3AF);
+  static const Color neutralBackgroundDark = Color(0xFF111315);
+  static const Color surfaceDark = Color(0xFF1A1D1F);
+  static const Color cardDark = Color(0xFF1F2224);
+  static const Color textPrimaryDark = Color(0xFFF3F4F6);
+  static const Color textSecondaryDark = Color(0xFFC4C7CA);
+  static const Color textTertiaryDark = Color(0xFF8A8F94);
+  static const Color outlineDark = Color(0xFF2C3033);
 
   // Semantics
-  static const Color success500 = Color(0xFF4A8D29);
-  static const Color warning500 = Color(0xFFA88032);
-  static const Color error500 = Color(0xFFA54747);
+  static const Color success500 = Color(0xFF0F9D58);
+  static const Color warning500 = Color(0xFFB7791F);
+  static const Color error500 = Color(0xFFD93025);
 
   // Special Colors
-  static const Color libraryGreen = Color(0xFF163A07);
-  static const Color forestGreen = Color(0xFF33641A);
-  static const Color leafGreen = Color(0xFF74C14C);
-  static const Color woodBrown = Color(0xFF6A4B2A);
-  static const Color bookPaper = Color(0xFFF7F4EC);
+  static const Color libraryGreen = Color(0xFF111827);
+  static const Color forestGreen = Color(0xFF0F9D58);
+  static const Color leafGreen = Color(0xFF0F9D58);
+  static const Color woodBrown = Color(0xFF0B8048);
+  static const Color bookPaper = Color(0xFFFFFFFF);
 
   // Warm accents: ratings, highlights and badges.
-  static const Color gold = Color(0xFFC9973A);
-  static const Color goldSoft = Color(0xFFF6EBD2);
-  static const Color paperBorder = Color(0xFFEAE3D2);
+  static const Color gold = Color(0xFF0F9D58);
+  static const Color goldSoft = Color(0xFFE8F5EE);
+  static const Color paperBorder = Color(0xFFECEDEE);
 
   // Overlay Alphas
   static const int overlayLightAlpha = 100;
   static const int overlayMediumAlpha = 120;
 
   // Edit Profile / Avatar
-  static const Color editProfileBackground = Color(0xFFFCFCFB);
-  static const Color editProfileTitle = Color(0xFF243B18);
-  static const Color editProfileSectionTitle = Color(0xFF2D3A27);
-  static const Color editProfileHint = Color(0xFF8A9A84);
-  static const Color editProfileBorder = Color(0xFFC3E5B8);
-  static const Color avatarTabBackground = Color(0xFFF4F6F1);
-  static const Color avatarTabSelected = Color(0xFFEEF7E9);
-  static const Color avatarDefaultBackground = Color(0xFF78D7E8);
+  static const Color editProfileBackground = Color(0xFFFFFFFF);
+  static const Color editProfileTitle = Color(0xFF111827);
+  static const Color editProfileSectionTitle = Color(0xFF374151);
+  static const Color editProfileHint = Color(0xFF9CA3AF);
+  static const Color editProfileBorder = Color(0xFFC9EBD8);
+  static const Color avatarTabBackground = Color(0xFFF3F4F6);
+  static const Color avatarTabSelected = Color(0xFFE8F5EE);
+  static const Color avatarDefaultBackground = Color(0xFF9BD8B8);
 
   /// Two-row palette used for the avatar background selector.
   static const List<List<Color>> avatarBackgroundPalette = <List<Color>>[
@@ -85,14 +85,14 @@ abstract class AppColors {
   static const Color textMuted = textTertiary;
   static const Color borderLight = primary100;
   static const Color pdfLabel = error500;
-  static const Color pdfSurface = Color(0xFFFBEAEA);
+  static const Color pdfSurface = Color(0xFFFCE8E6);
   static const Color pdfFold = error500;
   static const Color unsupportedFileLabel = textTertiary;
   static const Color unsupportedFileSurface = surface;
   static const Color unsupportedFileFold = textTertiary;
   static const Color folderTab = primary600;
   static const Color folderBody = primary300;
-  static const Color noteSurface = Color(0xFFFFF8E1);
+  static const Color noteSurface = Color(0xFFFEF7E0);
   static const Color noteBorder = warning500;
 
   // Backward compatibility mappings
@@ -124,25 +124,25 @@ abstract class AppColors {
   // static const Color noteBorder = Color(0xFFDDEED7);
 
   // Settings feature colors.
-  static const Color settingsBackground = Color(0xFFF7F4EC);
-  static const Color settingsBackgroundDark = Color(0xFF0D160F);
-  static const Color settingsSheetDark = Color(0xFF111D13);
-  static const Color settingsHeader = Color(0xFFDCEBCF);
-  static const Color settingsHeaderDark = Color(0xFF1F3A17);
-  static const Color settingsCardBackground = Color(0xFFF0FAEC);
-  static const Color settingsCardBackgroundDark = Color(0xFF1A2B18);
-  static const Color settingsActiveGreen = Color(0xFF4D9138);
-  static const Color settingsActiveGreenDark = Color(0xFF95D977);
-  static const Color settingsAccentGreen = Color(0xFF78C85B);
-  static const Color settingsInactiveIcon = Color(0xFFA7D99B);
-  static const Color settingsInactiveIconDark = Color(0xFF628F5A);
-  static const Color settingsTextDark = Color(0xFFEAF6E7);
-  static const Color settingsTextMutedDark = Color(0xFFAFC3AA);
-  static const Color settingsBorder = Color(0xFFC9EDBE);
-  static const Color settingsBorderDark = Color(0xFF385B34);
-  static const Color settingsToggleInactive = Color(0xFFD8F0D3);
-  static const Color settingsLogout = Color(0xFFED4032);
-  static const Color settingsLogoutDark = Color(0xFFD84D40);
+  static const Color settingsBackground = Color(0xFFFFFFFF);
+  static const Color settingsBackgroundDark = Color(0xFF111315);
+  static const Color settingsSheetDark = Color(0xFF1A1D1F);
+  static const Color settingsHeader = Color(0xFFE8F5EE);
+  static const Color settingsHeaderDark = Color(0xFF13241B);
+  static const Color settingsCardBackground = Color(0xFFF7F8F9);
+  static const Color settingsCardBackgroundDark = Color(0xFF1F2224);
+  static const Color settingsActiveGreen = Color(0xFF0F9D58);
+  static const Color settingsActiveGreenDark = Color(0xFF6CC496);
+  static const Color settingsAccentGreen = Color(0xFF3DB077);
+  static const Color settingsInactiveIcon = Color(0xFF9BD8B8);
+  static const Color settingsInactiveIconDark = Color(0xFF4B6B5A);
+  static const Color settingsTextDark = Color(0xFFF3F4F6);
+  static const Color settingsTextMutedDark = Color(0xFFA8ADB2);
+  static const Color settingsBorder = Color(0xFFE5E7EB);
+  static const Color settingsBorderDark = Color(0xFF2C3033);
+  static const Color settingsToggleInactive = Color(0xFFE5E7EB);
+  static const Color settingsLogout = Color(0xFFD93025);
+  static const Color settingsLogoutDark = Color(0xFFF28B82);
 }
 
 /// The app's greens as a full Material colour scheme, so default widgets
@@ -159,8 +159,8 @@ const ColorScheme lightColors = ColorScheme(
   onSecondaryContainer: AppColors.libraryGreen,
   tertiary: AppColors.woodBrown,
   onTertiary: AppColors.card,
-  tertiaryContainer: Color(0xFFF3E9DC),
-  onTertiaryContainer: Color(0xFF3D2A14),
+  tertiaryContainer: Color(0xFFE8F5EE),
+  onTertiaryContainer: Color(0xFF054A29),
   error: AppColors.error500,
   onError: AppColors.card,
   errorContainer: Color(0xFFFBEAEA),
@@ -171,17 +171,17 @@ const ColorScheme lightColors = ColorScheme(
   surfaceDim: AppColors.surface,
   surfaceBright: AppColors.card,
   surfaceContainerLowest: AppColors.card,
-  surfaceContainerLow: Color(0xFFFBF9F4),
+  surfaceContainerLow: Color(0xFFF9FAFB),
   surfaceContainer: AppColors.primary50,
-  surfaceContainerHigh: Color(0xFFE9F4E3),
+  surfaceContainerHigh: Color(0xFFF3F4F6),
   surfaceContainerHighest: AppColors.primary100,
   outline: AppColors.primary200,
   outlineVariant: AppColors.paperBorder,
   inverseSurface: AppColors.libraryGreen,
   onInverseSurface: AppColors.primary50,
   inversePrimary: AppColors.primary300,
-  shadow: Color(0x1A1B2B12),
-  scrim: Color(0x99101A0B),
+  shadow: Color(0x1A111827),
+  scrim: Color(0x99111827),
   surfaceTint: Colors.transparent,
 );
 
@@ -193,13 +193,13 @@ const ColorScheme darkColors = ColorScheme(
   onPrimaryContainer: AppColors.primary50,
   secondary: AppColors.primary300,
   onSecondary: AppColors.libraryGreen,
-  secondaryContainer: Color(0xFF2A3D22),
+  secondaryContainer: Color(0xFF13241B),
   onSecondaryContainer: AppColors.primary100,
-  tertiary: Color(0xFFD9B98F),
-  onTertiary: Color(0xFF3D2A14),
-  tertiaryContainer: Color(0xFF4A3520),
-  onTertiaryContainer: Color(0xFFF3E9DC),
-  error: Color(0xFFE08A8A),
+  tertiary: Color(0xFF6CC496),
+  onTertiary: Color(0xFF054A29),
+  tertiaryContainer: Color(0xFF054A29),
+  onTertiaryContainer: Color(0xFFE8F5EE),
+  error: Color(0xFFE0A09A),
   onError: Color(0xFF3B0E0E),
   errorContainer: Color(0xFF5C1F1F),
   onErrorContainer: Color(0xFFFBEAEA),
@@ -207,14 +207,14 @@ const ColorScheme darkColors = ColorScheme(
   onSurface: AppColors.textPrimaryDark,
   onSurfaceVariant: AppColors.textSecondaryDark,
   surfaceDim: AppColors.neutralBackgroundDark,
-  surfaceBright: Color(0xFF2A3326),
+  surfaceBright: Color(0xFF26292B),
   surfaceContainerLowest: AppColors.neutralBackgroundDark,
   surfaceContainerLow: AppColors.surfaceDark,
   surfaceContainer: AppColors.cardDark,
-  surfaceContainerHigh: Color(0xFF283224),
-  surfaceContainerHighest: Color(0xFF303B2B),
+  surfaceContainerHigh: Color(0xFF242729),
+  surfaceContainerHighest: Color(0xFF2C2F31),
   outline: AppColors.outlineDark,
-  outlineVariant: Color(0xFF2A3526),
+  outlineVariant: Color(0xFF2C3033),
   inverseSurface: AppColors.primary50,
   onInverseSurface: AppColors.libraryGreen,
   inversePrimary: AppColors.forestGreen,

@@ -333,16 +333,14 @@ GoRouter buildAppRouter({
       GoRoute(
         name: AppRoutes.search,
         path: AppRoutes.search,
-        builder: (context, state) => const SearchScreen(),
+        builder: (context, state) => SearchScreen(
+          initialQuery: state.extra is String ? state.extra! as String : null,
+        ),
       ),
       GoRoute(
         name: AppRoutes.settings,
         path: AppRoutes.settings,
-        pageBuilder: (context, state) => _buildTabTransitionPage(
-          state: state,
-          tabIndex: 3,
-          child: const SettingsScreen(),
-        ),
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         name: AppRoutes.myOrders,

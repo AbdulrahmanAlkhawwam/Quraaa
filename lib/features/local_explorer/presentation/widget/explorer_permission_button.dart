@@ -14,8 +14,8 @@ class ExplorerPermissionButton extends StatelessWidget {
   });
 
   static const double _height = 40;
-  static const Color _primaryColor = Color(0xFF5BB235);
-  static const Color _outlineColor = Color(0xFFCBEFC4);
+  static const Color _primaryColor = AppColors.primary600;
+  static const Color _outlineColor = AppColors.primary200;
 
   final String label;
   final VoidCallback onPressed;

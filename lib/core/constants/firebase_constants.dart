@@ -10,11 +10,11 @@ abstract final class FirebaseConstants {
   static const String defaultChannelId = 'quraaa_default_channel';
 
   /// Default notification channel name shown to the user in Android settings.
-  static const String defaultChannelName = 'Quraaa';
+  static const String defaultChannelName = 'Katateeb';
 
   /// Default notification channel description shown to the user.
   static const String defaultChannelDescription =
-      'General Quraaa notifications';
+      'General Katateeb notifications';
 
   /// FCM payload key that identifies the requested action.
   static const String actionKey = 'action';

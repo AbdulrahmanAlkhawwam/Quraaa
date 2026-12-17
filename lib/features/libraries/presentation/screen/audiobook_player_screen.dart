@@ -247,7 +247,7 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
   /// Colours of the reading page and player bar, in the app's greens.
   bool get _dark => context.isDark;
   Color get _accent => _dark ? AppColors.primary300 : AppColors.forestGreen;
-  Color get _bar => _dark ? const Color(0xFF0F2605) : AppColors.libraryGreen;
+  Color get _bar => _dark ? const Color(0xFF1F2224) : AppColors.libraryGreen;
 
   @override
   Widget build(BuildContext context) {
@@ -712,13 +712,13 @@ class _AudiobookPlayerScreenState extends State<AudiobookPlayerScreen> {
                                 ? const Padding(
                                     padding: EdgeInsets.all(21),
                                     child: CircularProgressIndicator(
-                                      color: AppColors.libraryGreen,
+                                      color: Colors.white,
                                       strokeWidth: 3,
                                     ),
                                   )
                                 : IconButton(
                                     iconSize: 38,
-                                    color: AppColors.libraryGreen,
+                                    color: Colors.white,
                                     onPressed: playing
                                         ? _player.pause
                                         : _player.play,

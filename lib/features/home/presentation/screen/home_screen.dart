@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_routes.dart';
@@ -15,12 +16,12 @@ import '../../../settings/settings.dart';
 import '../../domain/entities/home_book_entity.dart';
 import '../logic/home_bloc.dart';
 import '../widget/home_app_bar.dart';
-import '../widget/home_banner.dart';
 
 import '../widget/home_drawer.dart';
 import '../widget/home_order_status_card.dart';
 import '../widget/home_quick_actions.dart';
 import '../widget/home_section.dart';
+import '../widget/home_pick_of_day.dart';
 
 /// The main home screen that serves as the central hub for the app.
 /// Uses a 5-tab bottom navigation with an IndexedStack.
@@ -113,7 +114,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _showNotificationSnackBar(BuildContext context, HomeState state) {
     context.showSuccessSnackBar(
       message: Message(
-        title: state.notificationTitle ??
+        title:
+            state.notificationTitle ??
             LocalizationConstants.homeNotificationTitleKey.tr(),
         value: state.notificationBody,
       ),
@@ -203,16 +205,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         final int currentIndex = (child.key as ValueKey<int>).value;
         final int direction = currentIndex > _previousIndex ? 1 : -1;
         return SlideTransition(
-          position: Tween<Offset>(
-            begin: Offset(direction * 0.10, 0),
-            end: Offset.zero,
-          ).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-              reverseCurve: Curves.easeInCubic,
-            ),
-          ),
+          position:
+              Tween<Offset>(
+                begin: Offset(direction * 0.10, 0),
+                end: Offset.zero,
+              ).animate(
+                CurvedAnimation(
+                  parent: animation,
+                  curve: Curves.easeOutCubic,
+                  reverseCurve: Curves.easeInCubic,
+                ),
+              ),
           child: FadeTransition(
             opacity: animation,
             child: ScaleTransition(
@@ -278,11 +281,36 @@ class _HomeFeed extends StatelessWidget {
           slivers: <Widget>[
             SliverToBoxAdapter(
               child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.spacing16,
+                  AppSpacing.spacing4,
+                  AppSpacing.spacing16,
+                  0,
+                ),
+                child: AppEntrance(
+                  child: _HomeSearchBar(
+                    onTap: () => context.pushTo(AppRoutes.search),
+                  ),
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: SizedBox(height: AppSpacing.spacing16),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.spacing16,
                 ),
-                child: _HomeSearchBar(
-                  onTap: () => context.pushTo(AppRoutes.search),
+                child: AppEntrance(
+                  index: 1,
+                  child: HomePickOfDay(
+                    books: state.mostPopularBooks.isNotEmpty
+                        ? state.mostPopularBooks
+                        : state.recommendedBooks,
+                    onOpen: (HomeBookEntity book) =>
+                        _openBookDetails(context, book),
+                  ),
                 ),
               ),
             ),
@@ -326,9 +354,21 @@ class _HomeFeed extends StatelessWidget {
             const SliverToBoxAdapter(
               child: SizedBox(height: AppSpacing.spacing16),
             ),
-            const SliverToBoxAdapter(child: HomeQuickActions()),
+            const SliverToBoxAdapter(
+              child: AppEntrance(index: 2, child: HomeQuickActions()),
+            ),
             const SliverToBoxAdapter(
               child: SizedBox(height: AppSpacing.spacing24),
+            ),
+            SliverToBoxAdapter(
+              child: HomeAuthorsRow(
+                books: <HomeBookEntity>[
+                  ...state.mostPopularBooks,
+                  ...state.recommendedBooks,
+                ],
+                onAuthorTap: (String author) =>
+                    context.pushTo(AppRoutes.search, extra: author),
+              ),
             ),
             // const SliverToBoxAdapter(
             //   child: Padding(
@@ -337,7 +377,7 @@ class _HomeFeed extends StatelessWidget {
             //   ),
             // ),
             const SliverToBoxAdapter(
-              child: SizedBox(height: AppSpacing.spacing32),
+              child: SizedBox(height: AppSpacing.spacing24),
             ),
             if (!state.isGuest) ...<Widget>[
               SliverToBoxAdapter(
@@ -346,11 +386,11 @@ class _HomeFeed extends StatelessWidget {
                   books: state.recommendedBooks,
                   isLoading:
                       state.recommendedStatus == HomeBooksStatus.initial ||
-                          state.recommendedStatus == HomeBooksStatus.loading,
+                      state.recommendedStatus == HomeBooksStatus.loading,
                   errorMessage: state.recommendedErrorMessage,
                   onRetry: () => context.read<HomeBloc>().add(
-                        const HomeRecommendedBooksRequested(),
-                      ),
+                    const HomeRecommendedBooksRequested(),
+                  ),
                   onBookTap: (HomeBookEntity book) =>
                       _openBookDetails(context, book),
                 ),
@@ -363,12 +403,13 @@ class _HomeFeed extends StatelessWidget {
               child: HomeSection(
                 title: LocalizationConstants.homeMostPopularKey.tr(),
                 books: state.mostPopularBooks,
-                isLoading: state.mostPopularStatus == HomeBooksStatus.initial ||
+                isLoading:
+                    state.mostPopularStatus == HomeBooksStatus.initial ||
                     state.mostPopularStatus == HomeBooksStatus.loading,
                 errorMessage: state.mostPopularErrorMessage,
                 onRetry: () => context.read<HomeBloc>().add(
-                      const HomeMostPopularBooksRequested(),
-                    ),
+                  const HomeMostPopularBooksRequested(),
+                ),
                 onBookTap: (HomeBookEntity book) =>
                     _openBookDetails(context, book),
               ),
@@ -389,32 +430,52 @@ class _HomeSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing18),
-        decoration: BoxDecoration(
-          color: context.appSubtleSurface,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                LocalizationConstants.homeSearchHintKey.tr(),
-                style: AppTextStyles.bodyLarge.copyWith(
+    return AppPressable(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 54,
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
+          decoration: BoxDecoration(
+            color: context.appCard,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: context.appBorder),
+          ),
+          child: Row(
+            children: <Widget>[
+              HugeIcon(
+                icon: HugeIcons.strokeRoundedSearch01,
+                color: context.appTextTertiary,
+                size: 22,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  LocalizationConstants.homeSearchHintKey.tr(),
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    color: context.appTextTertiary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: context.appSubtleSurface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedFilterHorizontal,
                   color: context.isDark
                       ? AppColors.primary300
                       : AppColors.primary600,
-                  fontWeight: FontWeight.w600,
+                  size: 20,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            const Icon(Icons.search, color: AppColors.primary600, size: 24),
-          ],
+            ],
+          ),
         ),
       ),
     );

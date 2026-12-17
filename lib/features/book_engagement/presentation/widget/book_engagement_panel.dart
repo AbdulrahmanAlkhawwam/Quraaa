@@ -77,7 +77,7 @@ class _BookEngagementPanelState extends State<BookEngagementPanel> {
                     index < state.rating.average.round()
                         ? Icons.star_rounded
                         : Icons.star_border_rounded,
-                    color: const Color(0xFFFFC400),
+                    color: AppColors.gold,
                     size: 22,
                   ),
                 ),
@@ -157,7 +157,7 @@ class _BookEngagementPanelState extends State<BookEngagementPanel> {
                     onPressed: () => setState(() => score = index + 1),
                     icon: Icon(
                       index < score ? Icons.star : Icons.star_border,
-                      color: const Color(0xFFFFC400),
+                      color: AppColors.gold,
                     ),
                   ),
                 ),
