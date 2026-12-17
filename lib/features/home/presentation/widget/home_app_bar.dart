@@ -35,36 +35,19 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool guest = isGuest ??
+    final bool guest =
+        isGuest ??
         sl<UserContextProvider>().snapshot.subscriptionStatus != 'active';
-    final String storedName = sl.isRegistered<UserContextProvider>()
-        ? sl<UserContextProvider>().snapshot.userName?.trim() ?? ''
-        : '';
-    final String candidateName =
-        firstName.trim().isNotEmpty ? firstName.trim() : storedName;
-    final String resolvedFirstName = candidateName.isEmpty
-        ? LocalizationConstants.appNameKey.tr()
-        : candidateName.split(' ').first;
-    final Color headerTextColor =
-        context.isDark ? AppColors.primary300 : AppColors.libraryGreen;
 
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
       automaticallyImplyLeading: false,
-      titleSpacing: AppSpacing.spacing16,
-      title: Text(
-        LocalizationConstants.homeGreetingKey.tr(
-          namedArgs: <String, String>{'name': resolvedFirstName},
-        ),
-        style: AppTextStyles.h3.copyWith(fontSize: 22, color: headerTextColor),
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      ),
-      actions: <Widget>[
-        ...extraActions,
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: AppSpacing.spacing16),
+      leadingWidth: 16 + 42 + 8,
+      leading: Padding(
+        padding: const EdgeInsetsDirectional.only(start: AppSpacing.spacing16),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
           child: PopupMenuButton<_HomeProfileMenuAction>(
             tooltip: LocalizationConstants.homeDrawerProfileKey.tr(),
             offset: const Offset(0, AppSpacing.spacing10),
@@ -80,39 +63,49 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                 _onMenuSelected(context, action),
             itemBuilder: (BuildContext context) =>
                 <PopupMenuEntry<_HomeProfileMenuAction>>[
-              _menuItem(
-                context,
-                value: _HomeProfileMenuAction.profile,
-                label: LocalizationConstants.homeDrawerProfileKey.tr(),
-                icon: HugeIcons.strokeRoundedUser,
-              ),
-              if (!guest)
-                _menuItem(
-                  context,
-                  value: _HomeProfileMenuAction.cart,
-                  label: LocalizationConstants.homeNavCartKey.tr(),
-                  icon: HugeIcons.strokeRoundedShoppingCart01,
-                  showNotificationDot: hasCartItems,
-                ),
-              _menuItem(
-                context,
-                value: _HomeProfileMenuAction.sellBook,
-                label: LocalizationConstants.homeProfileMenuSellBookKey.tr(),
-                icon: HugeIcons.strokeRoundedStore01,
-                showAddBadge: true,
-              ),
-              _menuItem(
-                context,
-                value: _HomeProfileMenuAction.libraryAccount,
-                label: LocalizationConstants.homeProfileMenuLibraryKey.tr(),
-                icon: HugeIcons.strokeRoundedLibrary,
-              ),
-            ],
+                  _menuItem(
+                    context,
+                    value: _HomeProfileMenuAction.profile,
+                    label: LocalizationConstants.homeDrawerProfileKey.tr(),
+                    icon: HugeIcons.strokeRoundedUser,
+                  ),
+                  if (!guest)
+                    _menuItem(
+                      context,
+                      value: _HomeProfileMenuAction.cart,
+                      label: LocalizationConstants.homeNavCartKey.tr(),
+                      icon: HugeIcons.strokeRoundedShoppingCart01,
+                      showNotificationDot: hasCartItems,
+                    ),
+                  _menuItem(
+                    context,
+                    value: _HomeProfileMenuAction.sellBook,
+                    label: LocalizationConstants.homeProfileMenuSellBookKey
+                        .tr(),
+                    icon: HugeIcons.strokeRoundedStore01,
+                    showAddBadge: true,
+                  ),
+                  _menuItem(
+                    context,
+                    value: _HomeProfileMenuAction.libraryAccount,
+                    label: LocalizationConstants.homeProfileMenuLibraryKey.tr(),
+                    icon: HugeIcons.strokeRoundedLibrary,
+                  ),
+                ],
             child: _ProfileAvatar(
               profileImage: profileImage,
               profileImageIsFile: profileImageIsFile,
               showCartIndicator: hasCartItems,
             ),
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        ...extraActions,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: AppSpacing.spacing16),
+          child: _SettingsButton(
+            onTap: () => context.pushTo(AppRoutes.settings),
           ),
         ),
       ],
@@ -182,8 +175,9 @@ class _ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool hasImage = profileImage?.trim().isNotEmpty ?? false;
-    final Color avatarColor =
-        context.isDark ? AppColors.primary300 : AppColors.primary600;
+    final Color avatarColor = context.isDark
+        ? AppColors.primary300
+        : AppColors.primary600;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -251,8 +245,9 @@ class _MenuIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        context.isDark ? AppColors.primary300 : AppColors.libraryGreen;
+    final Color color = context.isDark
+        ? AppColors.primary300
+        : AppColors.libraryGreen;
 
     return SizedBox(
       width: 28,
@@ -289,6 +284,42 @@ class _MenuIcon extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: LocalizationConstants.homeNavSettingsKey.tr(),
+      child: AppPressable(
+        child: Material(
+          color: context.appSubtleSurface,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 42,
+              height: 42,
+              child: Center(
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedSettings01,
+                  color: context.isDark
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimary,
+                  size: 22,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

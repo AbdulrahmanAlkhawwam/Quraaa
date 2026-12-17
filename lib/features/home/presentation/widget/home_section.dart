@@ -5,6 +5,7 @@ import '../../../../core/localization/localization_constants.dart';
 import '../../../../core/shared.dart';
 import '../../domain/entities/home_book_entity.dart';
 import 'home_book_card.dart';
+import 'home_pick_of_day.dart';
 import 'home_section_shimmer.dart';
 
 /// A horizontally scrolling section of books (e.g. Recommended, Note).
@@ -31,59 +32,7 @@ class HomeSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              // A short gold bookmark beside each section title.
-              Container(
-                width: 4,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: AppColors.gold,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.spacing10),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTextStyles.titleLarge.copyWith(
-                    color: context.isDark
-                        ? AppColors.textPrimaryDark
-                        : AppColors.libraryGreen,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (!isLoading && errorMessage == null && books.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.spacing10,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.isDark
-                        ? AppColors.surfaceDark
-                        : AppColors.goldSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.radius20),
-                  ),
-                  child: Text(
-                    '${books.length}',
-                    style: AppTextStyles.caption.copyWith(
-                      color: context.isDark
-                          ? AppColors.gold
-                          : AppColors.woodBrown,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        HomeSectionTitle(title: title),
         const SizedBox(height: AppSpacing.spacing16),
         if (isLoading)
           const HomeSectionShimmer()
@@ -98,34 +47,83 @@ class HomeSection extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 300,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              // Room below the covers for their shadows.
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.spacing16,
-                2,
-                AppSpacing.spacing16,
-                AppSpacing.spacing12,
-              ),
-              itemCount: books.length,
-              separatorBuilder: (separatorContext, separatorIndex) =>
-                  const SizedBox(width: AppSpacing.spacing16),
-              itemBuilder: (BuildContext context, int index) {
-                final HomeBookEntity book = books[index];
-                return AppEntrance(
-                  index: index,
-                  axis: Axis.horizontal,
-                  child: AppPressable(
-                    child: HomeBookCard(
-                      book: book,
-                      onTap: () => onBookTap?.call(book),
-                    ),
+            height: 262,
+            child: Stack(
+              children: <Widget>[
+                // A shelf the books stand on; it stays put as they scroll.
+                const PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  top: 172,
+                  child: _Shelf(),
+                ),
+                ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  // Room below the covers for their shadows.
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.spacing16,
+                    2,
+                    AppSpacing.spacing16,
+                    AppSpacing.spacing12,
                   ),
-                );
-              },
+                  itemCount: books.length,
+                  separatorBuilder: (separatorContext, separatorIndex) =>
+                      const SizedBox(width: AppSpacing.spacing16),
+                  itemBuilder: (BuildContext context, int index) {
+                    final HomeBookEntity book = books[index];
+                    return AppEntrance(
+                      index: index,
+                      axis: Axis.horizontal,
+                      child: AppPressable(
+                        child: HomeBookCard(
+                          book: book,
+                          onTap: () => onBookTap?.call(book),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _Shelf extends StatelessWidget {
+  const _Shelf();
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = context.isDark;
+    return Column(
+      children: <Widget>[
+        Container(
+          height: 10,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: dark
+                  ? const <Color>[Color(0xFF2C3533), Color(0xFF222A29)]
+                  : const <Color>[Color(0xFFE6E0D3), Color(0xFFD8D0BF)],
+            ),
+          ),
+        ),
+        Container(
+          height: 14,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                Colors.black.withValues(alpha: dark ? 0.35 : 0.08),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

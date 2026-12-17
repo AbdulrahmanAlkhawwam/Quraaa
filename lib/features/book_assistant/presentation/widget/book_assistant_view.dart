@@ -1,7 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/shared.dart';
 import '../../../home/home.dart';
 import '../../domain/entities/assistant_book.dart';
@@ -33,8 +35,9 @@ class _BookAssistantViewState extends State<BookAssistantView> {
   @override
   Widget build(BuildContext context) {
     final Color background = context.appBackground;
-    final Brightness overlayBrightness =
-        context.isDark ? Brightness.light : Brightness.dark;
+    final Brightness overlayBrightness = context.isDark
+        ? Brightness.light
+        : Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -46,13 +49,19 @@ class _BookAssistantViewState extends State<BookAssistantView> {
         systemNavigationBarIconBrightness: overlayBrightness,
       ),
       child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: const TextScaler.linear(1),
-        ),
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: const TextScaler.linear(1)),
         child: Scaffold(
           key: _scaffoldKey,
           backgroundColor: background,
           endDrawer: const _AssistantHistoryDrawer(),
+          bottomNavigationBar: HomeBottomNav(
+            currentIndex: 3,
+            onTap: (_, String route) {
+              if (route != AppRoutes.bookAssistant) context.goTo(route);
+            },
+          ),
           appBar: HomeAppBar(
             isGuest: false,
             extraActions: <Widget>[
@@ -100,10 +109,10 @@ class _BookAssistantViewState extends State<BookAssistantView> {
               return LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints constraints) {
                   final double scale = constraints.compactFeatureScale;
-                  final double horizontal =
-                      (constraints.maxWidth * 0.058).clamp(22.0, 28.0);
-                  final double topPadding =
-                      (constraints.maxHeight * 0.04).clamp(20.0, 34.0);
+                  final double horizontal = (constraints.maxWidth * 0.058)
+                      .clamp(22.0, 28.0);
+                  final double topPadding = (constraints.maxHeight * 0.04)
+                      .clamp(20.0, 34.0);
 
                   return SafeArea(
                     child: Padding(
@@ -121,8 +130,8 @@ class _BookAssistantViewState extends State<BookAssistantView> {
                               scale: scale,
                               onPromptSelected: (String prompt) {
                                 context.read<BookAssistantBloc>().add(
-                                      BookAssistantPromptSelected(prompt),
-                                    );
+                                  BookAssistantPromptSelected(prompt),
+                                );
                               },
                             ),
                           ),
@@ -153,8 +162,8 @@ class _BookAssistantViewState extends State<BookAssistantView> {
 
   void _submitQuestion(String value) {
     context.read<BookAssistantBloc>().add(
-          BookAssistantQuestionSubmitted(value),
-        );
+      BookAssistantQuestionSubmitted(value),
+    );
     _controller.clear();
   }
 
@@ -179,8 +188,8 @@ class _BookAssistantViewState extends State<BookAssistantView> {
                 selectedBooks: current.selectedBooks,
                 onBookToggled: (AssistantBook book) {
                   context.read<BookAssistantBloc>().add(
-                        BookAssistantBookToggled(book),
-                      );
+                    BookAssistantBookToggled(book),
+                  );
                 },
               );
             },
@@ -206,7 +215,8 @@ class _AssistantMainContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 180),
-      child: state.response == null &&
+      child:
+          state.response == null &&
               state.pendingQuestion == null &&
               !state.isAnswering
           ? _AssistantEmptyContent(
@@ -233,20 +243,50 @@ class _AssistantEmptyContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Transform.translate(
-        offset: Offset(0, 28 * scale),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            AssistantSparkle(scale: scale),
-            SizedBox(height: 22 * scale),
-            AssistantPromptChips(
-              scale: scale,
-              onPromptSelected: onPromptSelected,
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Column(
+        children: <Widget>[
+          SizedBox(height: 8 * scale),
+          AssistantSparkle(scale: scale),
+          SizedBox(height: 8 * scale),
+          AppEntrance(
+            child: Text(
+              'assistant.empty_title'.tr(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'Thmanyah Serif Display',
+                fontSize: 28 * scale,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+                color: context.isDark
+                    ? AppColors.textPrimaryDark
+                    : AppColors.libraryGreen,
+              ),
             ),
-          ],
-        ),
+          ),
+          SizedBox(height: 8 * scale),
+          AppEntrance(
+            index: 1,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12 * scale),
+              child: Text(
+                'assistant.empty_subtitle'.tr(),
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: context.appTextSecondary,
+                  fontSize: 15 * scale,
+                  height: 1.5,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: 24 * scale),
+          AssistantPromptChips(
+            scale: scale,
+            onPromptSelected: onPromptSelected,
+          ),
+        ],
       ),
     );
   }
@@ -275,19 +315,11 @@ class _AssistantAnswerContent extends StatelessWidget {
         ),
         SizedBox(height: 20 * scale),
         if (state.isAnswering)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: SizedBox(
-              width: 32 * scale,
-              height: 32 * scale,
-              child: const CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: AppColors.primary600,
-              ),
-            ),
-          )
+          _ThinkingRow(scale: scale)
         else if (state.response != null)
-          AssistantAnswerCard(response: state.response!, scale: scale)
+          AppEntrance(
+            child: AssistantAnswerCard(response: state.response!, scale: scale),
+          )
         else if (state.errorMessage != null)
           Container(
             width: double.infinity,
@@ -308,15 +340,6 @@ class _AssistantAnswerContent extends StatelessWidget {
               ),
             ),
           ),
-        SizedBox(height: 12 * scale),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Icon(
-            Icons.auto_awesome_outlined,
-            size: 25 * scale,
-            color: AppColors.primary600,
-          ),
-        ),
       ],
     );
   }
@@ -330,56 +353,114 @@ class _UserMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: <Widget>[
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  horizontal: 12 * scale,
-                  vertical: 8 * scale,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary50,
-                  borderRadius: BorderRadius.circular(8 * scale),
-                ),
-                child: Text(
-                  question,
-                  textAlign: TextAlign.end,
-                  textDirection: TextDirection.rtl,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.primary900,
-                    fontSize: 14 * scale,
-                  ),
-                ),
+    final Radius r = Radius.circular(20 * scale);
+    return AppEntrance(
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+          ),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 16 * scale,
+              vertical: 12 * scale,
+            ),
+            decoration: BoxDecoration(
+              color: context.isDark
+                  ? AppColors.primary700
+                  : AppColors.primary600,
+              borderRadius: BorderRadiusDirectional.only(
+                topStart: r,
+                bottomStart: r,
+                bottomEnd: r,
+                topEnd: Radius.circular(6 * scale),
               ),
-              SizedBox(height: 2 * scale),
-              Text(
-                '4:56 PM',
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.primary600,
-                  fontSize: 10 * scale,
-                ),
+            ),
+            child: Text(
+              question,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: Colors.white,
+                fontSize: 15 * scale,
+                height: 1.45,
               ),
-            ],
+            ),
           ),
         ),
-        SizedBox(width: 8 * scale),
-        Container(
-          width: 32 * scale,
-          height: 32 * scale,
-          decoration: const BoxDecoration(
-            color: AppColors.primary50,
-            shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+/// Shown while the answer is on its way: the orb quickens and three dots
+/// rise in turn.
+class _ThinkingRow extends StatefulWidget {
+  const _ThinkingRow({required this.scale});
+
+  final double scale;
+
+  @override
+  State<_ThinkingRow> createState() => _ThinkingRowState();
+}
+
+class _ThinkingRowState extends State<_ThinkingRow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double scale = widget.scale;
+    return Row(
+      children: <Widget>[
+        AssistantSparkle(scale: scale, size: 40, active: true),
+        SizedBox(width: 6 * scale),
+        Text(
+          'assistant.thinking'.tr(),
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: context.appTextSecondary,
+            fontSize: 14 * scale,
           ),
-          child: Icon(
-            Icons.person_outline,
-            color: AppColors.primary900,
-            size: 20 * scale,
+        ),
+        SizedBox(width: 6 * scale),
+        AnimatedBuilder(
+          animation: _c,
+          builder: (BuildContext context, _) => Row(
+            children: List<Widget>.generate(3, (int i) {
+              final double phase = (_c.value - i * 0.18) % 1;
+              final double lift = phase < 0.4
+                  ? Curves.easeOut.transform(phase / 0.4)
+                  : 1 -
+                        Curves.easeIn.transform(
+                          ((phase - 0.4) / 0.6).clamp(0, 1),
+                        );
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: 2 * scale),
+                child: Transform.translate(
+                  offset: Offset(0, -4 * scale * lift),
+                  child: Container(
+                    width: 6 * scale,
+                    height: 6 * scale,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color.lerp(
+                        AppColors.primary300,
+                        AppColors.gold,
+                        lift,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
           ),
         ),
       ],
@@ -402,35 +483,50 @@ class _AssistantHistoryDrawer extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('History',
-                  style: AppTextStyles.h3.copyWith(
-                      color: AppColors.primary900,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w400)),
+              Text(
+                'History',
+                style: AppTextStyles.h3.copyWith(
+                  color: AppColors.primary900,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
               const SizedBox(height: 24),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
                   _HistoryAction(
-                      icon: Icons.menu_book_outlined, label: 'Convert\nbook'),
+                    icon: Icons.menu_book_outlined,
+                    label: 'Convert\nbook',
+                  ),
                   _HistoryAction(
-                      icon: Icons.search_outlined, label: 'Search\nbook'),
+                    icon: Icons.search_outlined,
+                    label: 'Search\nbook',
+                  ),
                   _HistoryAction(
-                      icon: Icons.account_tree_outlined, label: 'Learn\nflow'),
+                    icon: Icons.account_tree_outlined,
+                    label: 'Learn\nflow',
+                  ),
                   _HistoryAction(
-                      icon: Icons.translate_outlined, label: 'Translate\ntext'),
+                    icon: Icons.translate_outlined,
+                    label: 'Translate\ntext',
+                  ),
                 ],
               ),
               const SizedBox(height: 32),
-              const _HistorySection(label: 'Today', items: <String>[
-                'English Learning book',
-                'Summarize Home Notes Book',
-                'Translate Global English Cour...',
-              ]),
+              const _HistorySection(
+                label: 'Today',
+                items: <String>[
+                  'English Learning book',
+                  'Summarize Home Notes Book',
+                  'Translate Global English Cour...',
+                ],
+              ),
               const SizedBox(height: 16),
               const _HistorySection(
-                  label: 'Yesterday',
-                  items: <String>['Review Ahmed Khaled writer']),
+                label: 'Yesterday',
+                items: <String>['Review Ahmed Khaled writer'],
+              ),
             ],
           ),
         ),
@@ -444,18 +540,27 @@ class _HistoryAction extends StatelessWidget {
   final IconData icon;
   final String label;
   @override
-  Widget build(BuildContext context) => Column(children: <Widget>[
-        Container(
-            padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(
-                color: AppColors.primary50, shape: BoxShape.circle),
-            child: Icon(icon, size: 24, color: AppColors.primary900)),
-        const SizedBox(height: 10),
-        Text(label,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.caption
-                .copyWith(color: AppColors.primary900, fontSize: 12)),
-      ]);
+  Widget build(BuildContext context) => Column(
+    children: <Widget>[
+      Container(
+        padding: const EdgeInsets.all(8),
+        decoration: const BoxDecoration(
+          color: AppColors.primary50,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 24, color: AppColors.primary900),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: AppTextStyles.caption.copyWith(
+          color: AppColors.primary900,
+          fontSize: 12,
+        ),
+      ),
+    ],
+  );
 }
 
 class _HistorySection extends StatelessWidget {
@@ -464,17 +569,28 @@ class _HistorySection extends StatelessWidget {
   final List<String> items;
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(label,
-              style: AppTextStyles.caption
-                  .copyWith(color: AppColors.primary700, fontSize: 12)),
-          const SizedBox(height: 8),
-          ...items.map((String item) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(item,
-                  style: AppTextStyles.bodyMedium
-                      .copyWith(color: AppColors.primary900, fontSize: 16)))),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      Text(
+        label,
+        style: AppTextStyles.caption.copyWith(
+          color: AppColors.primary700,
+          fontSize: 12,
+        ),
+      ),
+      const SizedBox(height: 8),
+      ...items.map(
+        (String item) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            item,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.primary900,
+              fontSize: 16,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }

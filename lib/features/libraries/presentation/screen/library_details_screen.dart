@@ -33,86 +33,98 @@ class _LibraryDetailsScreenState extends State<LibraryDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground = context.isDark
-        ? AppColors.primary300
-        : AppColors.libraryGreen;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.isDark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: context.appCard,
+        backgroundColor: context.appBackground,
         body: SafeArea(
           bottom: false,
           child: Column(
             children: <Widget>[
-              SizedBox(
-                height: 70,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.spacing24,
-                    AppSpacing.spacing8,
-                    AppSpacing.spacing24,
-                    AppSpacing.spacing4,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      IconButton(
-                        onPressed: context.back,
-                        padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 40,
-                          height: 40,
-                        ),
-                        icon: HugeIcon(
-                          icon: context.isRTL
-                              ? HugeIcons.strokeRoundedArrowRight01
-                              : HugeIcons.strokeRoundedArrowLeft01,
-                          color: foreground,
-                          size: 27,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.spacing16,
+                  AppSpacing.spacing8,
+                  AppSpacing.spacing16,
+                  AppSpacing.spacing12,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    _CircleButton(
+                      onTap: context.back,
+                      child: HugeIcon(
+                        icon: context.isRTL
+                            ? HugeIcons.strokeRoundedArrowRight01
+                            : HugeIcons.strokeRoundedArrowLeft01,
+                        color: context.isDark
+                            ? AppColors.textPrimaryDark
+                            : AppColors.textPrimary,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.spacing12),
+                    Expanded(
+                      child: Text(
+                        LocalizationConstants.libraryDetailsTitleKey.tr(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyLarge.copyWith(
+                          color: context.appTextSecondary,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.spacing20),
-                      Expanded(
-                        child: Text(
-                          widget.library?.libraryName ??
-                              LocalizationConstants.libraryDetailsTitleKey.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.h4.copyWith(
-                            color: foreground,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () =>
-                            setState(() => _isFavorite = !_isFavorite),
-                        padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 42,
-                          height: 42,
-                        ),
-                        icon: Icon(
+                    ),
+                    _CircleButton(
+                      onTap: () => setState(() => _isFavorite = !_isFavorite),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 260),
+                        transitionBuilder:
+                            (Widget child, Animation<double> a) =>
+                                ScaleTransition(scale: a, child: child),
+                        child: Icon(
                           _isFavorite
-                              ? Icons.star_rounded
-                              : Icons.star_border_rounded,
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          key: ValueKey<bool>(_isFavorite),
                           color: _isFavorite
-                              ? const Color(0xFFFFC400)
-                              : foreground,
-                          size: 34,
+                              ? AppColors.error500
+                              : (context.isDark
+                                    ? AppColors.textPrimaryDark
+                                    : AppColors.textPrimary),
+                          size: 22,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               Expanded(child: _LibraryDetailsView(library: widget.library)),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CircleButton extends StatelessWidget {
+  const _CircleButton({required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPressable(
+      child: Material(
+        color: context.appSubtleSurface,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(width: 42, height: 42, child: Center(child: child)),
         ),
       ),
     );
@@ -138,7 +150,7 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: context.appCard,
+      color: context.appBackground,
       child: BlocBuilder<LibraryDetailsCubit, LibraryDetailsState>(
         builder: (BuildContext context, LibraryDetailsState state) {
           final LibraryTabsCubit tabs = context.watch<LibraryTabsCubit>();
@@ -200,18 +212,20 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
                   else ...<Widget>[
                     if (state.authors.isNotEmpty) ...<Widget>[
                       const SizedBox(height: AppSpacing.spacing28),
+                      _SectionTitle(title: 'home.authors'.tr()),
+                      const SizedBox(height: AppSpacing.spacing12),
                       SizedBox(
-                        height: 190,
+                        height: 112,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           physics: const BouncingScrollPhysics(),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.spacing26,
+                            horizontal: AppSpacing.spacing16,
                           ),
                           itemCount: state.authors.length,
                           separatorBuilder:
                               (separatorContext, separatorIndex) =>
-                                  const SizedBox(width: AppSpacing.spacing12),
+                                  const SizedBox(width: AppSpacing.spacing8),
                           itemBuilder: (BuildContext context, int index) {
                             final author = state.authors[index];
                             return AppEntrance(
@@ -259,7 +273,7 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
                             scrollDirection: Axis.horizontal,
                             physics: const BouncingScrollPhysics(),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.spacing26,
+                              horizontal: AppSpacing.spacing16,
                             ),
                             itemCount: state.books.length,
                             separatorBuilder:
@@ -271,15 +285,17 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
                                 index: index,
                                 axis: Axis.horizontal,
                                 child: LibraryDetailsBookCard(
-                                book: book,
-                                onTap: () => context.pushTo(
-                                  AppRoutes.bookDetailsPath(
-                                    book.bookId,
-                                    book.listingId,
+                                  book: book,
+                                  onTap: () => context.pushTo(
+                                    AppRoutes.bookDetailsPath(
+                                      book.bookId,
+                                      book.listingId,
+                                    ),
+                                    extra: BookDetailsNavigationData(
+                                      book: book,
+                                    ),
                                   ),
-                                  extra: BookDetailsNavigationData(book: book),
                                 ),
-                              ),
                               );
                             },
                           ),
@@ -304,13 +320,30 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing26),
-      child: Text(
-        title,
-        style: AppTextStyles.titleLarge.copyWith(
-          color: context.isDark ? AppColors.primary300 : AppColors.libraryGreen,
-          fontWeight: FontWeight.w500,
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing20),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 4,
+            height: 20,
+            decoration: BoxDecoration(
+              color: AppColors.primary600,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            title,
+            style: TextStyle(
+              fontFamily: 'Thmanyah Serif Display',
+              fontSize: 21,
+              fontWeight: FontWeight.w500,
+              color: context.isDark
+                  ? AppColors.textPrimaryDark
+                  : AppColors.textPrimary,
+            ),
+          ),
+        ],
       ),
     );
   }

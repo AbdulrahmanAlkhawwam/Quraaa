@@ -403,7 +403,7 @@ class _BookHeader extends StatelessWidget {
               constraints: const BoxConstraints.tightFor(width: 40, height: 40),
               icon: Icon(
                 isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                color: isFavorite ? const Color(0xFFFFC400) : color,
+                color: isFavorite ? AppColors.gold : color,
                 size: 32,
               ),
             ),
@@ -426,87 +426,145 @@ class _BookOverview extends StatelessWidget {
         ? book!.title
         : fallbackId;
 
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double coverWidth =
-            ((constraints.maxWidth - AppSpacing.spacing14) * 0.34).clamp(
-              112.0,
-              150.0,
-            );
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(top: 32),
-              child: _BookCover(
-                url: book?.coverImageUrl ?? '',
-                width: coverWidth,
-                height: coverWidth * 1.33,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.spacing14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Wrap(
-                    spacing: AppSpacing.spacing8,
-                    runSpacing: AppSpacing.spacing4,
-                    children: <Widget>[
-                      if (book == null ||
-                          book!.condition == 0 ||
-                          book!.condition == 1)
-                        _BookBadge(
-                          label: LocalizationConstants.libraryBookNewKey.tr(),
-                        ),
-                      _BookBadge(
-                        label: book?.format.trim().isNotEmpty ?? false
-                            ? book!.format
-                            : LocalizationConstants.libraryBookEbookKey.tr(),
-                      ),
+    final String author = book?.author.trim() ?? '';
+    final List<(String, String)> facts = <(String, String)>[
+      (LocalizationConstants.libraryBookLanguageKey.tr(), book?.language ?? ''),
+      (
+        LocalizationConstants.libraryBookPublisherKey.tr(),
+        _publisherValue(context),
+      ),
+      (LocalizationConstants.libraryBookVersionKey.tr(), book?.version ?? ''),
+      (
+        LocalizationConstants.libraryBookPriceKey.tr(),
+        _priceValue(book?.price ?? ''),
+      ),
+    ].where(((String, String) f) => f.$2.trim().isNotEmpty).toList();
+
+    return Column(
+      children: <Widget>[
+        // The book floats over a soft halo; drag it to turn it.
+        SizedBox(
+          height: 300,
+          child: Stack(
+            alignment: Alignment.center,
+            children: <Widget>[
+              Container(
+                width: 260,
+                height: 260,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: <Color>[
+                      (context.isDark
+                              ? AppColors.primary700
+                              : AppColors.primary200)
+                          .withValues(alpha: context.isDark ? 0.45 : 0.9),
+                      (context.isDark
+                              ? AppColors.primary700
+                              : AppColors.primary200)
+                          .withValues(alpha: 0),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.spacing6),
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.h4.copyWith(
-                      color: context.isDark
-                          ? AppColors.primary300
-                          : AppColors.libraryGreen,
-                      fontSize: 23,
-                      fontWeight: FontWeight.w400,
-                      height: 1.12,
+                ),
+              ),
+              _BookCover(
+                url: book?.coverImageUrl ?? '',
+                width: 168,
+                height: 236,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.spacing8),
+        AppEntrance(
+          index: 1,
+          child: Column(
+            children: <Widget>[
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.spacing8,
+                children: <Widget>[
+                  if (book == null ||
+                      book!.condition == 0 ||
+                      book!.condition == 1)
+                    _BookBadge(
+                      label: LocalizationConstants.libraryBookNewKey.tr(),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.spacing6),
-                  _MetadataLine(
-                    label: LocalizationConstants.libraryBookLanguageKey.tr(),
-                    value: book?.language ?? '',
-                  ),
-                  _MetadataLine(
-                    label: LocalizationConstants.libraryBookPublisherKey.tr(),
-                    value: _publisherValue(context),
-                  ),
-                  _MetadataLine(
-                    label: LocalizationConstants.libraryBookWriterKey.tr(),
-                    value: book?.author ?? '',
-                  ),
-                  _MetadataLine(
-                    label: LocalizationConstants.libraryBookVersionKey.tr(),
-                    value: book?.version ?? '',
-                  ),
-                  _MetadataLine(
-                    label: LocalizationConstants.libraryBookPriceKey.tr(),
-                    value: _priceValue(book?.price ?? ''),
+                  _BookBadge(
+                    label: book?.format.trim().isNotEmpty ?? false
+                        ? book!.format
+                        : LocalizationConstants.libraryBookEbookKey.tr(),
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.spacing10),
+              Text(
+                title,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.h3.copyWith(
+                  fontFamily: 'Thmanyah Serif Display',
+                  color: context.isDark
+                      ? AppColors.textPrimaryDark
+                      : AppColors.libraryGreen,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w500,
+                  height: 1.2,
+                ),
+              ),
+              if (author.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSpacing.spacing4),
+                Text(
+                  author,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    color: context.appTextSecondary,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (facts.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpacing.spacing20),
+          AppEntrance(
+            index: 2,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.spacing12,
+              ),
+              decoration: BoxDecoration(
+                color: context.appCard,
+                borderRadius: BorderRadius.circular(AppRadius.radius20),
+                border: Border.all(color: context.appBorder),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: <Widget>[
+                    for (int i = 0; i < facts.length; i++) ...<Widget>[
+                      if (i > 0)
+                        VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          indent: 4,
+                          endIndent: 4,
+                          color: context.appBorder,
+                        ),
+                      Expanded(
+                        child: _MetadataLine(
+                          label: facts[i].$1,
+                          value: facts[i].$2,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ],
-        );
-      },
+          ),
+        ],
+      ],
     );
   }
 
@@ -551,24 +609,19 @@ class _BookCover extends StatelessWidget {
         size: width * 0.3,
       ),
     );
-    return AppEntrance(
-      offset: 16,
-      child: AppBookCover(
-        radius: AppRadius.radius12,
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: url.trim().isEmpty
-              ? placeholder
-              : AppImage(
-                  url,
-                  width: width,
-                  height: height,
-                  fit: BoxFit.cover,
-                  errorWidget: placeholder,
-                ),
-        ),
-      ),
+    return AppBook3DInteractive(
+      width: width,
+      height: height,
+      coverUrl: url,
+      child: url.trim().isEmpty
+          ? placeholder
+          : AppImage(
+              url,
+              width: width,
+              height: height,
+              fit: BoxFit.cover,
+              errorWidget: placeholder,
+            ),
     );
   }
 }
@@ -612,26 +665,31 @@ class _MetadataLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
-      child: Text.rich(
-        TextSpan(
-          children: <InlineSpan>[
-            TextSpan(
-              text: '$label  ',
-              style: TextStyle(color: context.appTextTertiary),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption.copyWith(
+              color: context.appTextTertiary,
             ),
-            TextSpan(
-              text: value.trim().isEmpty ? '-' : value,
-              style: TextStyle(
-                color: context.appTextPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value.trim().isEmpty ? '-' : value,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: context.appTextPrimary,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
             ),
-          ],
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.bodyMedium.copyWith(fontSize: 14, height: 1.5),
+          ),
+        ],
       ),
     );
   }
@@ -823,7 +881,7 @@ class _PreviewPagePlaceholder extends StatelessWidget {
         : const Color(0xFF7A326A);
     final Color accent = variant == 0
         ? const Color(0xFFE6B33B)
-        : const Color(0xFF8DCA77);
+        : AppColors.primary300;
 
     return ColoredBox(
       color: Colors.white,

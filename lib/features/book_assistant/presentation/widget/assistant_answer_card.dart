@@ -16,36 +16,45 @@ class AssistantAnswerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AssistantBook? book =
-        response.books.isEmpty ? null : response.books.first;
+    final AssistantBook? book = response.books.isEmpty
+        ? null
+        : response.books.first;
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16 * scale),
       decoration: BoxDecoration(
-        color: context.appSubtleSurface,
-        borderRadius: BorderRadius.circular(22 * scale),
+        color: context.appCard,
+        borderRadius: BorderRadiusDirectional.only(
+          topEnd: Radius.circular(22 * scale),
+          bottomStart: Radius.circular(22 * scale),
+          bottomEnd: Radius.circular(22 * scale),
+          topStart: Radius.circular(6 * scale),
+        ),
         border: Border.all(color: context.appBorder),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (book != null) ...<Widget>[
             Container(
-              padding: EdgeInsets.all(8 * scale),
+              padding: EdgeInsets.all(12 * scale),
               decoration: BoxDecoration(
-                color: AppColors.primary50,
-                borderRadius: BorderRadius.circular(8 * scale),
+                color: context.appSubtleSurface,
+                borderRadius: BorderRadius.circular(16 * scale),
               ),
               child: Row(
                 children: <Widget>[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4 * scale),
+                  AppBook3D(
+                    width: 64 * scale,
+                    height: 92 * scale,
+                    angle: -0.32,
+                    coverUrl: book.coverUrl,
                     child: AppImage(
                       book.coverUrl,
-                      width: 72 * scale,
-                      height: 96 * scale,
+                      width: 64 * scale,
+                      height: 92 * scale,
                       fit: BoxFit.cover,
                       errorWidget: Container(
                         width: 72 * scale,
@@ -69,9 +78,13 @@ class AssistantAnswerCard extends StatelessWidget {
                           book.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.h3.copyWith(
-                            color: AppColors.primary900,
-                            fontSize: 20 * scale,
+                          style: TextStyle(
+                            fontFamily: 'Thmanyah Serif Display',
+                            fontWeight: FontWeight.w500,
+                            color: context.isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.libraryGreen,
+                            fontSize: 19 * scale,
                             height: 1.1,
                           ),
                         ),
@@ -82,7 +95,7 @@ class AssistantAnswerCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.caption.copyWith(
-                              color: AppColors.primary700,
+                              color: context.appTextSecondary,
                               fontSize: 12 * scale,
                             ),
                           ),
@@ -92,8 +105,8 @@ class AssistantAnswerCard extends StatelessWidget {
                   ),
                   Icon(
                     Icons.bookmark_border,
-                    color: AppColors.primary900,
-                    size: 18 * scale,
+                    color: AppColors.gold,
+                    size: 20 * scale,
                   ),
                 ],
               ),
@@ -103,10 +116,10 @@ class AssistantAnswerCard extends StatelessWidget {
           Text(
             response.answer,
             textAlign: TextAlign.start,
-            style: AppTextStyles.bodySmall.copyWith(
+            style: AppTextStyles.bodyMedium.copyWith(
               color: context.appTextPrimary,
-              fontSize: 14 * scale,
-              height: 1.55,
+              fontSize: 15 * scale,
+              height: 1.65,
             ),
           ),
         ],

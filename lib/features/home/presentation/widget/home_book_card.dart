@@ -20,9 +20,13 @@ class HomeBookCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            AspectRatio(
-              aspectRatio: 3 / 4,
-              child: AppBookCover(
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4, top: 4),
+              child: AppBook3D(
+                width: 118,
+                height: 168,
+                angle: -0.34,
+                coverUrl: book.coverImageUrl,
                 child: book.coverImageUrl.isEmpty
                     ? const _BookCoverFallback()
                     : AppImage(

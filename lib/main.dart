@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:ui';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'core/theme/app_colors.dart';
 import 'app.dart';
 import 'core/di/injection_container.dart';
 import 'core/constants/storage_keys.dart';
@@ -152,7 +153,7 @@ class _StartupFailureApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        backgroundColor: const Color(0xFFF4FBEF),
+        backgroundColor: AppColors.neutralBackground,
         body: SafeArea(
           child: Center(
             child: Padding(
@@ -163,7 +164,7 @@ class _StartupFailureApp extends StatelessWidget {
                   const Icon(
                     Icons.error_outline_rounded,
                     size: 52,
-                    color: Color(0xFF4FAF32),
+                    color: AppColors.primary600,
                   ),
                   const SizedBox(height: 18),
                   const Text(
@@ -172,14 +173,14 @@ class _StartupFailureApp extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF173D19),
+                      color: AppColors.libraryGreen,
                     ),
                   ),
                   const SizedBox(height: 10),
                   const Text(
                     'Close the app and open it again. If the problem continues, send the launch log to support.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, color: Color(0xFF60705E)),
+                    style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -187,7 +188,7 @@ class _StartupFailureApp extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF899486),
+                      color: AppColors.textTertiary,
                     ),
                   ),
                 ],

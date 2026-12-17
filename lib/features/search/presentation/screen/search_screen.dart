@@ -15,7 +15,10 @@ import '../../../books/books.dart';
 import '../../../libraries/libraries.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.initialQuery});
+
+  /// Searches for this straight away, e.g. an author tapped on the home page.
+  final String? initialQuery;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -38,8 +41,14 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _focusNode.requestFocus());
+    final String query = widget.initialQuery?.trim() ?? '';
+    if (query.isNotEmpty) {
+      _controller.text = query;
+      _search(query);
+    } else {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _focusNode.requestFocus());
+    }
   }
 
   @override

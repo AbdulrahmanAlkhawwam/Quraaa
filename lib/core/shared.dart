@@ -23,3 +23,4 @@ export 'widgets/primary_bottom_nav.dart';
 export 'widgets/app_text_field.dart';
 export 'widgets/app_motion.dart';
 export 'widgets/app_book_cover.dart';
+export 'widgets/app_book_3d.dart';

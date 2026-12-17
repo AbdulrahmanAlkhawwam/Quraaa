@@ -29,7 +29,7 @@ class AvatarCustomizationTabs extends StatelessWidget {
       height: 56,
       decoration: const BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE7ECE4)),
+          bottom: BorderSide(color: AppColors.paperBorder),
         ),
       ),
       child: Row(

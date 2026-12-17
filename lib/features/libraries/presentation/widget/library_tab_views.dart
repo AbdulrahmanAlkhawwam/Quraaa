@@ -42,90 +42,67 @@ class LibraryTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color active = context.isDark
-        ? AppColors.primary300
-        : AppColors.forestGreen;
-    final Color inactive = context.isDark
-        ? AppColors.textTertiaryDark
-        : AppColors.primary700;
+    final bool dark = context.isDark;
+    final Color inactive = dark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondary;
 
-    return Container(
-      height: 62,
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: context.isDark
-                ? AppColors.outlineDark
-                : AppColors.primary100,
-          ),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
-      child: Row(
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
         children: LibraryTab.values
             .map((LibraryTab tab) {
               final bool isSelected = tab == selected;
               final String label = 'library_details.tabs.${tab.name}'.tr();
-              final Widget content = AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
-                height: 61,
-                padding: EdgeInsets.symmetric(
-                  horizontal: isSelected
-                      ? AppSpacing.spacing8
-                      : AppSpacing.spacing4,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? (context.isDark
-                            ? AppColors.settingsCardBackgroundDark
-                            : AppColors.primary50)
-                      : Colors.transparent,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(AppRadius.radius12),
-                  ),
-                  border: isSelected
-                      ? Border(bottom: BorderSide(color: active, width: 3))
-                      : null,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    HugeIcon(
-                      icon: _icons[tab]!,
-                      color: isSelected ? active : inactive,
-                      size: 25,
-                    ),
-                    if (isSelected) ...<Widget>[
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyLarge.copyWith(
-                            color: active,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              );
-              return Expanded(
-                flex: isSelected ? 5 : 2,
+              return Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
                 child: Semantics(
                   button: true,
                   selected: isSelected,
                   label: label,
-                  child: InkWell(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(AppRadius.radius12),
+                  child: AppPressable(
+                    child: GestureDetector(
+                      onTap: () => onSelect(tab),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.primary600
+                              : context.appCard,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.primary600
+                                : context.appBorder,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            HugeIcon(
+                              icon: _icons[tab]!,
+                              color: isSelected ? Colors.white : inactive,
+                              size: 19,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              label,
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                color: isSelected ? Colors.white : inactive,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    onTap: () => onSelect(tab),
-                    child: content,
                   ),
                 ),
               );

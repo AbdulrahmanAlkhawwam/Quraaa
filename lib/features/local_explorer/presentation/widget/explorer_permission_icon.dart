@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class ExplorerPermissionIcon extends StatelessWidget {
   const ExplorerPermissionIcon({super.key});
 
-  static const Color _iconColor = Color(0xFF69C052);
+  static const Color _iconColor = AppColors.primary500;
 
   @override
   Widget build(BuildContext context) {

@@ -110,7 +110,7 @@ class CartItemTile extends StatelessWidget {
                           icon: HugeIcon(
                             icon: HugeIcons.strokeRoundedDelete02,
                             color: context.isDark
-                                ? const Color(0xFFE08A8A)
+                                ? const Color(0xFFE0A09A)
                                 : AppColors.error500,
                             size: 28 * scale,
                           ),
