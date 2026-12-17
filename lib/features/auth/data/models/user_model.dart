@@ -28,26 +28,48 @@ class UserModel extends User {
   final DateTime? accessTokenExpiration;
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    final Object? location = json['location'];
     return UserModel(
-      id: json['id'] as String? ?? json['userId'] as String?,
-      firstName: json['firstName'] as String? ?? json['name'] as String?,
-      lastName: json['lastName'] as String?,
-      phoneNumber: json['phoneNumber'] as String?,
-      country: json['country'] as String?,
-      interests: (json['interests'] as List<dynamic>?)?.cast<String>(),
-      birthday: json['birthday'] as String? ?? json['dateOfBirth'] as String?,
-      gender: json['gender'] as String?,
-      location: json['location'] != null
-          ? Location.fromJson(json['location'] as Map<String, dynamic>)
+      id: _string(json['id']) ?? _string(json['userId']),
+      firstName: _string(json['firstName']) ?? _string(json['name']),
+      lastName: _string(json['lastName']),
+      phoneNumber: _string(json['phoneNumber']),
+      country: _string(json['country']),
+      interests: _interests(json['interests']),
+      birthday: _string(json['birthday']) ?? _string(json['dateOfBirth']),
+      gender: _string(json['gender']),
+      location: location is Map<String, dynamic>
+          ? Location.fromJson(location)
           : null,
-      language: json['language'] as String?,
-      deviceAndroidVersion: json['deviceAndroidVersion'] as String?,
-      accessToken: json['accessToken'] as String?,
-      refreshToken: json['refreshToken'] as String?,
-      accessTokenExpiration: json['accessTokenExpiration'] != null
-          ? DateTime.tryParse(json['accessTokenExpiration'] as String)
-          : null,
+      language: _string(json['language']),
+      deviceAndroidVersion: _string(json['deviceAndroidVersion']),
+      accessToken: _string(json['accessToken']),
+      refreshToken: _string(json['refreshToken']),
+      accessTokenExpiration: _expiration(json['accessTokenExpiration']),
     );
+  }
+
+  /// The API sends some of these as numbers (gender is 1 or 2), which a
+  /// strict `as String?` cast turned into a failed sign-in.
+  static String? _string(Object? value) => value?.toString();
+
+  /// Interest ids, whether the API sends ids or category objects.
+  static List<String>? _interests(Object? value) {
+    if (value is! List) return null;
+    return value
+        .map((Object? item) => item is Map ? item['id'] : item)
+        .where((Object? id) => id != null)
+        .map((Object? id) => id.toString())
+        .toList();
+  }
+
+  /// An ISO-8601 date, or seconds / milliseconds since the epoch.
+  static DateTime? _expiration(Object? value) {
+    if (value is num) {
+      final int ms = value > 100000000000 ? value.toInt() : (value * 1000).toInt();
+      return DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+    }
+    return value == null ? null : DateTime.tryParse(value.toString());
   }
 
   /// Plain entity with the session tokens stripped, for everything above the

@@ -21,3 +21,4 @@ export 'widgets/notification_bottom_sheet.dart';
 export 'widgets/app_image.dart';
 export 'widgets/primary_bottom_nav.dart';
 export 'widgets/app_text_field.dart';
+export 'widgets/app_motion.dart';

@@ -127,7 +127,9 @@ class BookEngagementCubit extends Cubit<BookEngagementState> {
   }
 
   Future<void> updateComment(BookComment comment, String content) async {
-    if (saving || content.trim().isEmpty) return;
+    // An empty comment is allowed (as when adding a review): changing only
+    // the stars used to be silently ignored.
+    if (saving) return;
     emit(_saving());
     await _finishAndReload(
       await _updateReview(

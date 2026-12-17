@@ -58,6 +58,15 @@ abstract class ApiEndpoints {
   static String favoriteBook(String bookId) => '/favorite-books/$bookId';
 
   static String libraryBooks(String libraryId) => '/libraries/$libraryId/books';
+  static String libraryById(String libraryId) => '/libraries/$libraryId';
+  static String libraryAuthors(String libraryId) =>
+      '/libraries/$libraryId/authors';
+  static String libraryBranches(String libraryId) =>
+      '/libraries/$libraryId/branches';
+  static String libraryAudiobooks(String libraryId) =>
+      '/libraries/$libraryId/audiobooks';
+  static String audiobookTranscript(String id, int chapter) =>
+      '/audiobooks/$id/chapters/$chapter/transcript';
 
   static String listingDetails(String listingId) =>
       '/listings/$listingId/details';

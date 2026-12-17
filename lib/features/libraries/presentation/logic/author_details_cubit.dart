@@ -24,23 +24,23 @@ class AuthorDetailsState extends Equatable {
 
 class AuthorDetailsCubit extends Cubit<AuthorDetailsState> {
   AuthorDetailsCubit(this._repository, this.authorId)
-      : super(const AuthorDetailsState());
+    : super(const AuthorDetailsState());
 
   final AuthorsRepository _repository;
   final String authorId;
 
   Future<void> load() async {
     if (authorId.trim().isEmpty) return;
-    emit(AuthorDetailsState(
-      loading: true,
-      author: state.author,
-      books: state.books,
-    ));
-    final List<Result<dynamic>> results =
-        await Future.wait(<Future<Result<dynamic>>>[
-      _repository.getAuthor(authorId),
-      _repository.getAuthorBooks(authorId),
-    ]);
+    emit(
+      AuthorDetailsState(
+        loading: true,
+        author: state.author,
+        books: state.books,
+      ),
+    );
+    final List<Result<dynamic>> results = await Future.wait(
+      <Future<Result<dynamic>>>[_repository.getAuthor(authorId), _allBooks()],
+    );
     if (isClosed) return;
     AuthorEntity? author = state.author;
     List<AuthorBookEntity> books = state.books;
@@ -54,5 +54,38 @@ class AuthorDetailsCubit extends Cubit<AuthorDetailsState> {
       (value) => books = (value as AuthorBooksPage).items,
     );
     emit(AuthorDetailsState(author: author, books: books, error: error));
+  }
+
+  /// Every page of the author's books (it used to stop at the first 20).
+  /// Bounded, so a misbehaving server cannot keep it looping.
+  Future<Result<AuthorBooksPage>> _allBooks() async {
+    const int pageSize = 50;
+    const int maxPages = 10;
+    final List<AuthorBookEntity> books = <AuthorBookEntity>[];
+    for (int page = 1; page <= maxPages; page++) {
+      final Result<AuthorBooksPage> result = await _repository.getAuthorBooks(
+        authorId,
+        pageNumber: page,
+        pageSize: pageSize,
+      );
+      switch (result) {
+        case ResultFailure<AuthorBooksPage>():
+          // Show what loaded; fail only when nothing did.
+          if (books.isEmpty) return result;
+          return Success<AuthorBooksPage>(
+            AuthorBooksPage(items: books, hasNextPage: true),
+          );
+        case Success<AuthorBooksPage>(value: final AuthorBooksPage value):
+          books.addAll(value.items);
+          if (!value.hasNextPage || value.items.isEmpty) {
+            return Success<AuthorBooksPage>(
+              AuthorBooksPage(items: books, hasNextPage: false),
+            );
+          }
+      }
+    }
+    return Success<AuthorBooksPage>(
+      AuthorBooksPage(items: books, hasNextPage: true),
+    );
   }
 }

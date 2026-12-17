@@ -11,10 +11,12 @@ import '../../../../core/shared.dart';
 import '../../domain/entities/library_entity.dart';
 import '../logic/library_details_cubit.dart';
 import '../logic/library_details_state.dart';
+import '../logic/library_tabs_cubit.dart';
 import '../models/library_details_navigation_data.dart';
 import '../widget/library_author_card.dart';
 import '../widget/library_book_card.dart';
 import '../widget/library_info_header.dart';
+import '../widget/library_tab_views.dart';
 
 /// Library details screen bound to `/Libraries/{libraryId}/books`.
 class LibraryDetailsScreen extends StatefulWidget {
@@ -31,8 +33,9 @@ class _LibraryDetailsScreenState extends State<LibraryDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color foreground =
-        context.isDark ? AppColors.primary300 : AppColors.libraryGreen;
+    final Color foreground = context.isDark
+        ? AppColors.primary300
+        : AppColors.libraryGreen;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: context.isDark
@@ -138,94 +141,153 @@ class _LibraryDetailsViewState extends State<_LibraryDetailsView> {
       color: context.appCard,
       child: BlocBuilder<LibraryDetailsCubit, LibraryDetailsState>(
         builder: (BuildContext context, LibraryDetailsState state) {
-          return SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: AppSpacing.spacing40),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                LibraryInfoHeader(library: widget.library),
-                if (state.status == LibraryDetailsStatus.initial ||
-                    (state.status == LibraryDetailsStatus.loading &&
-                        state.books.isEmpty))
-                  const _LibraryContentShimmer()
-                else if (state.status == LibraryDetailsStatus.error &&
-                    state.books.isEmpty)
-                  _ErrorView(
-                    message: state.errorMessage ??
-                        LocalizationConstants.errorsUnknownMessageKey.tr(),
-                    onRetry: () =>
-                        context.read<LibraryDetailsCubit>().loadBooks(),
-                  )
-                else ...<Widget>[
-                  if (state.authors.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: AppSpacing.spacing28),
-                    SizedBox(
-                      height: 190,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.spacing26,
-                        ),
-                        itemCount: state.authors.length,
-                        separatorBuilder: (separatorContext, separatorIndex) =>
-                            const SizedBox(width: AppSpacing.spacing12),
-                        itemBuilder: (BuildContext context, int index) {
-                          final author = state.authors[index];
-                          return LibraryAuthorCard(author: author);
-                        },
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.spacing28),
-                  _SectionTitle(
-                    title: LocalizationConstants.libraryDetailsRecentlyAddedKey
-                        .tr(),
+          final LibraryTabsCubit tabs = context.watch<LibraryTabsCubit>();
+          final LibraryTab tab = tabs.state.tab;
+          return NotificationListener<ScrollNotification>(
+            // The Books tab pages in more books as its grid nears the end.
+            onNotification: (ScrollNotification notification) {
+              if (tab == LibraryTab.books &&
+                  notification.metrics.axis == Axis.vertical &&
+                  notification.metrics.extentAfter < 600) {
+                tabs.loadMoreBooks();
+              }
+              return false;
+            },
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: AppSpacing.spacing40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  LibraryInfoHeader(
+                    library: widget.library,
+                    tab: tab,
+                    onSelectTab: tabs.select,
                   ),
-                  const SizedBox(height: AppSpacing.spacing10),
-                  if (state.books.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.spacing26,
-                        vertical: AppSpacing.spacing24,
-                      ),
-                      child: Text(
-                        LocalizationConstants.explorerEmptyMessageKey.tr(),
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          color: context.appTextSecondary,
+                  if (tab == LibraryTab.profile)
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.profile),
+                      child: LibraryProfileTab(),
+                    )
+                  else if (tab == LibraryTab.branches)
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.branches),
+                      child: LibraryBranchesTab(),
+                    )
+                  else if (tab == LibraryTab.books)
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.books),
+                      child: LibraryBooksTab(),
+                    )
+                  else if (tab == LibraryTab.audio)
+                    const AppEntrance(
+                      key: ValueKey<LibraryTab>(LibraryTab.audio),
+                      child: LibraryAudioTab(),
+                    )
+                  else if (state.status == LibraryDetailsStatus.initial ||
+                      (state.status == LibraryDetailsStatus.loading &&
+                          state.books.isEmpty))
+                    const _LibraryContentShimmer()
+                  else if (state.status == LibraryDetailsStatus.error &&
+                      state.books.isEmpty)
+                    _ErrorView(
+                      message:
+                          state.errorMessage ??
+                          LocalizationConstants.errorsUnknownMessageKey.tr(),
+                      onRetry: () =>
+                          context.read<LibraryDetailsCubit>().loadBooks(),
+                    )
+                  else ...<Widget>[
+                    if (state.authors.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.spacing28),
+                      SizedBox(
+                        height: 190,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spacing26,
+                          ),
+                          itemCount: state.authors.length,
+                          separatorBuilder:
+                              (separatorContext, separatorIndex) =>
+                                  const SizedBox(width: AppSpacing.spacing12),
+                          itemBuilder: (BuildContext context, int index) {
+                            final author = state.authors[index];
+                            return AppEntrance(
+                              index: index,
+                              axis: Axis.horizontal,
+                              child: LibraryAuthorCard(author: author),
+                            );
+                          },
                         ),
                       ),
-                    )
-                  else
-                    SizedBox(
-                      height: 205,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
+                    ],
+                    const SizedBox(height: AppSpacing.spacing28),
+                    _SectionTitle(
+                      title: LocalizationConstants
+                          .libraryDetailsRecentlyAddedKey
+                          .tr(),
+                    ),
+                    const SizedBox(height: AppSpacing.spacing10),
+                    if (state.books.isEmpty)
+                      Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.spacing26,
+                          vertical: AppSpacing.spacing24,
                         ),
-                        itemCount: state.books.length,
-                        separatorBuilder: (separatorContext, separatorIndex) =>
-                            const SizedBox(width: AppSpacing.spacing8),
-                        itemBuilder: (BuildContext context, int index) {
-                          final book = state.books[index];
-                          return LibraryDetailsBookCard(
-                            book: book,
-                            onTap: () => context.pushTo(
-                              AppRoutes.bookDetailsPath(
-                                book.bookId,
-                                book.listingId,
-                              ),
-                              extra: BookDetailsNavigationData(book: book),
+                        child: Text(
+                          LocalizationConstants.explorerEmptyMessageKey.tr(),
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: context.appTextSecondary,
+                          ),
+                        ),
+                      )
+                    else
+                      SizedBox(
+                        height: 205,
+                        child: NotificationListener<ScrollNotification>(
+                          // Load the next page when the row nears its end.
+                          onNotification: (ScrollNotification notification) {
+                            if (state.hasMore &&
+                                notification.metrics.extentAfter < 400) {
+                              context.read<LibraryDetailsCubit>().loadMore();
+                            }
+                            return false;
+                          },
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.spacing26,
                             ),
-                          );
-                        },
+                            itemCount: state.books.length,
+                            separatorBuilder:
+                                (separatorContext, separatorIndex) =>
+                                    const SizedBox(width: AppSpacing.spacing8),
+                            itemBuilder: (BuildContext context, int index) {
+                              final book = state.books[index];
+                              return AppEntrance(
+                                index: index,
+                                axis: Axis.horizontal,
+                                child: LibraryDetailsBookCard(
+                                book: book,
+                                onTap: () => context.pushTo(
+                                  AppRoutes.bookDetailsPath(
+                                    book.bookId,
+                                    book.listingId,
+                                  ),
+                                  extra: BookDetailsNavigationData(book: book),
+                                ),
+                              ),
+                              );
+                            },
+                          ),
+                        ),
                       ),
-                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           );
         },
@@ -259,10 +321,12 @@ class _LibraryContentShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color baseColor =
-        context.isDark ? AppColors.outlineDark : AppColors.primary100;
-    final Color highlightColor =
-        context.isDark ? AppColors.surfaceDark : AppColors.primary50;
+    final Color baseColor = context.isDark
+        ? AppColors.outlineDark
+        : AppColors.primary100;
+    final Color highlightColor = context.isDark
+        ? AppColors.surfaceDark
+        : AppColors.primary50;
 
     return Shimmer.fromColors(
       baseColor: baseColor,

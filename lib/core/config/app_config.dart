@@ -29,33 +29,21 @@ abstract class AppConfig {
 
   /// Backend host (with optional scheme and port).
   ///
-  /// Example: `api.quraa.dev` or `https://api.quraa.dev`.
+  /// Defaults to the deployed API; override with `--dart-define=HOST=...`
+  /// (for example `http://localhost:8080` for a local backend).
   static String get host {
     const String value = String.fromEnvironment(_hostKey);
     if (value.isNotEmpty) return value;
-
-    if (kReleaseMode) {
-      throw StateError(
-        'HOST must be provided via --dart-define in release builds.',
-      );
-    }
-
-    // Development-only fallback. Use https so the scheme is never cleartext.
-    return 'localhost:8080';
+    return defaultHost;
   }
+
+  /// The deployed Quraaa API (github.com/AbdulrahmanAlkhawwam/quraaa-api).
+  static const String defaultHost = 'https://quraaa-api.vercel.app';
 
   /// API path segment appended after the host.
   static String get baseUrl {
     const String value = String.fromEnvironment(_baseUrlKey);
-    if (value.isNotEmpty) return value;
-
-    if (kReleaseMode) {
-      throw StateError(
-        'BASEURL must be provided via --dart-define in release builds.',
-      );
-    }
-
-    return 'api';
+    return value.isNotEmpty ? value : 'api';
   }
 
   /// Fully qualified API base URL.
@@ -66,8 +54,8 @@ abstract class AppConfig {
     final String rawHost = host;
     final String normalizedHost =
         rawHost.startsWith('http://') || rawHost.startsWith('https://')
-            ? rawHost
-            : 'https://$rawHost';
+        ? rawHost
+        : 'https://$rawHost';
     return '$normalizedHost/$baseUrl';
   }
 
