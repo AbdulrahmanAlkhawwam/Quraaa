@@ -34,30 +34,57 @@ class HomeSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
+              // A short gold bookmark beside each section title.
+              Container(
+                width: 4,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: AppColors.gold,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.spacing10),
               Expanded(
                 child: Text(
                   title,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: context.appTextPrimary,
+                  style: AppTextStyles.titleLarge.copyWith(
+                    color: context.isDark
+                        ? AppColors.textPrimaryDark
+                        : AppColors.libraryGreen,
                     fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (!isLoading && errorMessage == null)
-                Text(
-                  '${books.length}',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: context.appTextTertiary,
+              if (!isLoading && errorMessage == null && books.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.spacing10,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.isDark
+                        ? AppColors.surfaceDark
+                        : AppColors.goldSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.radius20),
+                  ),
+                  child: Text(
+                    '${books.length}',
+                    style: AppTextStyles.caption.copyWith(
+                      color: context.isDark
+                          ? AppColors.gold
+                          : AppColors.woodBrown,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.spacing12),
+        const SizedBox(height: AppSpacing.spacing16),
         if (isLoading)
           const HomeSectionShimmer()
         else if (errorMessage != null)
@@ -71,11 +98,15 @@ class HomeSection extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 276,
+            height: 300,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.spacing16,
+              // Room below the covers for their shadows.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.spacing16,
+                2,
+                AppSpacing.spacing16,
+                AppSpacing.spacing12,
               ),
               itemCount: books.length,
               separatorBuilder: (separatorContext, separatorIndex) =>

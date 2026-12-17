@@ -33,12 +33,15 @@ class HomeBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool guest = isGuest ??
+    final bool guest =
+        isGuest ??
         sl<UserContextProvider>().snapshot.subscriptionStatus != 'active';
-    final Color shadowColor =
-        context.isDark ? Colors.black : AppColors.primary900;
-    final String fourthRoute =
-        guest ? AppRoutes.settings : AppRoutes.bookAssistant;
+    final Color shadowColor = context.isDark
+        ? Colors.black
+        : AppColors.primary900;
+    final String fourthRoute = guest
+        ? AppRoutes.settings
+        : AppRoutes.bookAssistant;
 
     return SafeArea(
       top: false,
@@ -47,8 +50,13 @@ class HomeBottomNav extends StatelessWidget {
         height: 74,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.primary600,
+          color: context.isDark
+              ? const Color(0xFF0B1A06)
+              : AppColors.libraryGreen,
           borderRadius: BorderRadius.circular(AppRadius.radius40),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: context.isDark ? 0.06 : 0),
+          ),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: shadowColor.withValues(
@@ -152,7 +160,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color activeColor = AppColors.primary600;
+    const Color activeColor = AppColors.libraryGreen;
 
     return Semantics(
       button: true,
@@ -162,22 +170,47 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.radius32),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: isActive ? AppColors.card : Colors.transparent,
+            color: isActive ? AppColors.leafGreen : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.radius32),
+            boxShadow: isActive
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: AppColors.leafGreen.withValues(alpha: 0.35),
+                      blurRadius: 12,
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              HugeIcon(
-                icon: isActive ? activeIcon : icon,
-                color: isActive ? activeColor : Colors.white,
-                size: 24,
+              AnimatedScale(
+                scale: isActive ? 1.08 : 1,
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeOutBack,
+                child: HugeIcon(
+                  icon: isActive ? activeIcon : icon,
+                  color: isActive
+                      ? activeColor
+                      : Colors.white.withValues(alpha: 0.78),
+                  size: 24,
+                ),
               ),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
+                duration: const Duration(milliseconds: 260),
+                transitionBuilder: (Widget child, Animation<double> a) =>
+                    FadeTransition(
+                      opacity: a,
+                      child: SizeTransition(
+                        sizeFactor: a,
+                        axis: Axis.horizontal,
+                        child: child,
+                      ),
+                    ),
                 child: isActive
                     ? Padding(
                         key: ValueKey<String>(label),

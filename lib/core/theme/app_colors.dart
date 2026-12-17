@@ -7,22 +7,22 @@ abstract class AppColors {
   static const Color primary200 = Color(0xFFD2ECC6);
   static const Color primary300 = Color(0xFFB4DF9F);
   static const Color primary400 = Color(0xFF97D279);
-  static const Color primary500 = Color(0xFF79C553);
-  static const Color primary600 = Color(0xFF5FAC3A);
-  static const Color primary700 = Color(0xFF4A862D);
-  static const Color primary800 = Color(0xFF356020);
+  static const Color primary500 = Color(0xFF62A841);
+  static const Color primary600 = Color(0xFF3F7D27);
+  static const Color primary700 = Color(0xFF30651C);
+  static const Color primary800 = Color(0xFF234C13);
   static const Color primary900 = Color(0xFF203913);
 
   // Neutral Scale
-  static const Color neutralBackground = Color(0xFFF4F5F1);
-  static const Color surface = Color(0xFFE6E8E3);
+  static const Color neutralBackground = Color(0xFFF7F4EC);
+  static const Color surface = Color(0xFFEDE8DC);
   static const Color card = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF24311C);
-  static const Color textSecondary = Color(0xFF4A5942);
-  static const Color textTertiary = Color(0xFF7C8577);
-  static const Color neutralBackgroundDark = Color(0xFF121612);
-  static const Color surfaceDark = Color(0xFF1A2118);
-  static const Color cardDark = Color(0xFF20281D);
+  static const Color textPrimary = Color(0xFF1E2A16);
+  static const Color textSecondary = Color(0xFF56604D);
+  static const Color textTertiary = Color(0xFF8B8A7B);
+  static const Color neutralBackgroundDark = Color(0xFF0E130C);
+  static const Color surfaceDark = Color(0xFF162013);
+  static const Color cardDark = Color(0xFF1B2618);
   static const Color textPrimaryDark = Color(0xFFF3F6EF);
   static const Color textSecondaryDark = Color(0xFFC5CEC0);
   static const Color textTertiaryDark = Color(0xFF8D9788);
@@ -38,7 +38,12 @@ abstract class AppColors {
   static const Color forestGreen = Color(0xFF33641A);
   static const Color leafGreen = Color(0xFF74C14C);
   static const Color woodBrown = Color(0xFF6A4B2A);
-  static const Color bookPaper = Color(0xFFF4F5F1);
+  static const Color bookPaper = Color(0xFFF7F4EC);
+
+  // Warm accents: ratings, highlights and badges.
+  static const Color gold = Color(0xFFC9973A);
+  static const Color goldSoft = Color(0xFFF6EBD2);
+  static const Color paperBorder = Color(0xFFEAE3D2);
 
   // Overlay Alphas
   static const int overlayLightAlpha = 100;
@@ -119,11 +124,11 @@ abstract class AppColors {
   // static const Color noteBorder = Color(0xFFDDEED7);
 
   // Settings feature colors.
-  static const Color settingsBackground = Color(0xFFFFFFFF);
+  static const Color settingsBackground = Color(0xFFF7F4EC);
   static const Color settingsBackgroundDark = Color(0xFF0D160F);
   static const Color settingsSheetDark = Color(0xFF111D13);
-  static const Color settingsHeader = Color(0xFF72D6E5);
-  static const Color settingsHeaderDark = Color(0xFF356F78);
+  static const Color settingsHeader = Color(0xFFDCEBCF);
+  static const Color settingsHeaderDark = Color(0xFF1F3A17);
   static const Color settingsCardBackground = Color(0xFFF0FAEC);
   static const Color settingsCardBackgroundDark = Color(0xFF1A2B18);
   static const Color settingsActiveGreen = Color(0xFF4D9138);
@@ -166,12 +171,12 @@ const ColorScheme lightColors = ColorScheme(
   surfaceDim: AppColors.surface,
   surfaceBright: AppColors.card,
   surfaceContainerLowest: AppColors.card,
-  surfaceContainerLow: Color(0xFFF8FAF5),
+  surfaceContainerLow: Color(0xFFFBF9F4),
   surfaceContainer: AppColors.primary50,
   surfaceContainerHigh: Color(0xFFE9F4E3),
   surfaceContainerHighest: AppColors.primary100,
   outline: AppColors.primary200,
-  outlineVariant: AppColors.primary100,
+  outlineVariant: AppColors.paperBorder,
   inverseSurface: AppColors.libraryGreen,
   onInverseSurface: AppColors.primary50,
   inversePrimary: AppColors.primary300,

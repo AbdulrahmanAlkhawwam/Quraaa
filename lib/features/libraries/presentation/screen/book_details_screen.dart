@@ -50,15 +50,17 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final BookDetailsState detailsState =
-        context.watch<BookDetailsCubit>().state;
+    final BookDetailsState detailsState = context
+        .watch<BookDetailsCubit>()
+        .state;
     final LibraryBookEntity? book = detailsState.book ?? widget.data?.book;
     final String title = _bookTitle(book);
     _syncFavoriteBookId(book?.bookId ?? '');
     final String purchaseId = _purchaseId(book);
     final bool isOwned = purchaseId.isNotEmpty;
     final String format = book?.format.toLowerCase() ?? '';
-    final bool isDigital = format.contains('digital') ||
+    final bool isDigital =
+        format.contains('digital') ||
         format.contains('ebook') ||
         format.contains('e-book');
 
@@ -69,11 +71,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: context.appCard,
-        statusBarIconBrightness:
-            context.isDark ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: context.isDark
+            ? Brightness.light
+            : Brightness.dark,
         systemNavigationBarColor: context.appCard,
-        systemNavigationBarIconBrightness:
-            context.isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: context.isDark
+            ? Brightness.light
+            : Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: context.appCard,
@@ -86,9 +90,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               children: <Widget>[
                 BlocConsumer<FavoriteStatusCubit, FavoriteStatusState>(
                   bloc: _favoriteStatusCubit,
-                  listenWhen: (FavoriteStatusState previous,
-                          FavoriteStatusState current) =>
-                      current.error != null && current.error != previous.error,
+                  listenWhen:
+                      (
+                        FavoriteStatusState previous,
+                        FavoriteStatusState current,
+                      ) =>
+                          current.error != null &&
+                          current.error != previous.error,
                   listener: (BuildContext context, FavoriteStatusState state) =>
                       context.showResolvedErrorSnackBar(state.error!),
                   builder: (BuildContext context, FavoriteStatusState state) {
@@ -116,8 +124,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         label: isOwned && isDigital
                             ? 'purchases.read'.tr()
                             : isOwned
-                                ? 'orders.my_orders'.tr()
-                                : LocalizationConstants.libraryBookBuyKey.tr(),
+                            ? 'orders.my_orders'.tr()
+                            : LocalizationConstants.libraryBookBuyKey.tr(),
                         onPressed: () => _handlePrimaryAction(book),
                       ),
                       const SizedBox(height: AppSpacing.spacing32),
@@ -128,8 +136,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       _BookPreview(book: book),
                       const SizedBox(height: AppSpacing.spacing28),
                       _ImportantPointsButton(
-                        onPressed:
-                            isOwned ? () => _openImportantPoints(book) : null,
+                        onPressed: isOwned
+                            ? () => _openImportantPoints(book)
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.spacing28),
                       if (book?.bookId.trim().isNotEmpty == true)
@@ -155,21 +164,21 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     });
   }
 
-  Widget _buildLoadState(
-    BuildContext context,
-    BookDetailsState detailsState,
-  ) {
-    final bool isLoading = detailsState.status == BookDetailsStatus.initial ||
+  Widget _buildLoadState(BuildContext context, BookDetailsState detailsState) {
+    final bool isLoading =
+        detailsState.status == BookDetailsStatus.initial ||
         detailsState.status == BookDetailsStatus.loading;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: context.appCard,
-        statusBarIconBrightness:
-            context.isDark ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: context.isDark
+            ? Brightness.light
+            : Brightness.dark,
         systemNavigationBarColor: context.appCard,
-        systemNavigationBarIconBrightness:
-            context.isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: context.isDark
+            ? Brightness.light
+            : Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: context.appCard,
@@ -245,7 +254,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     }
 
     final String format = book?.format.toLowerCase() ?? '';
-    final bool digital = format.contains('digital') ||
+    final bool digital =
+        format.contains('digital') ||
         format.contains('ebook') ||
         format.contains('e-book');
     if (!digital) {
@@ -263,8 +273,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   void _openImportantPoints(LibraryBookEntity? book) {
     final String navigationPurchaseId = widget.data?.purchaseId?.trim() ?? '';
     final String bookPurchaseId = book?.purchaseId.trim() ?? '';
-    final String purchaseId =
-        navigationPurchaseId.isNotEmpty ? navigationPurchaseId : bookPurchaseId;
+    final String purchaseId = navigationPurchaseId.isNotEmpty
+        ? navigationPurchaseId
+        : bookPurchaseId;
     if (purchaseId.isEmpty) return;
     final String title = _bookTitle(book);
 
@@ -351,8 +362,9 @@ class _BookHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        context.isDark ? AppColors.primary300 : AppColors.libraryGreen;
+    final Color color = context.isDark
+        ? AppColors.primary300
+        : AppColors.libraryGreen;
     return SizedBox(
       height: 56,
       child: Padding(
@@ -410,14 +422,17 @@ class _BookOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String title =
-        book?.title.trim().isNotEmpty ?? false ? book!.title : fallbackId;
+    final String title = book?.title.trim().isNotEmpty ?? false
+        ? book!.title
+        : fallbackId;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double coverWidth =
-            ((constraints.maxWidth - AppSpacing.spacing14) * 0.34)
-                .clamp(112.0, 150.0);
+            ((constraints.maxWidth - AppSpacing.spacing14) * 0.34).clamp(
+              112.0,
+              150.0,
+            );
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -536,20 +551,23 @@ class _BookCover extends StatelessWidget {
         size: width * 0.3,
       ),
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.radius10),
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: url.trim().isEmpty
-            ? placeholder
-            : AppImage(
-                url,
-                width: width,
-                height: height,
-                fit: BoxFit.cover,
-                errorWidget: placeholder,
-              ),
+    return AppEntrance(
+      offset: 16,
+      child: AppBookCover(
+        radius: AppRadius.radius12,
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: url.trim().isEmpty
+              ? placeholder
+              : AppImage(
+                  url,
+                  width: width,
+                  height: height,
+                  fit: BoxFit.cover,
+                  errorWidget: placeholder,
+                ),
+        ),
       ),
     );
   }
@@ -568,15 +586,16 @@ class _BookBadge extends StatelessWidget {
         vertical: AppSpacing.spacing4,
       ),
       decoration: BoxDecoration(
-        color: AppColors.primary400,
-        borderRadius: BorderRadius.circular(AppRadius.radius8),
+        color: context.isDark ? AppColors.surfaceDark : AppColors.goldSoft,
+        borderRadius: BorderRadius.circular(AppRadius.radius20),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
       ),
       child: Text(
         label,
         style: AppTextStyles.caption.copyWith(
-          color: Colors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
+          color: context.isDark ? AppColors.gold : AppColors.woodBrown,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
           height: 1,
         ),
       ),
@@ -594,16 +613,25 @@ class _MetadataLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
-      child: Text(
-        '$label : ${value.trim().isEmpty ? '-' : value}',
+      child: Text.rich(
+        TextSpan(
+          children: <InlineSpan>[
+            TextSpan(
+              text: '$label  ',
+              style: TextStyle(color: context.appTextTertiary),
+            ),
+            TextSpan(
+              text: value.trim().isEmpty ? '-' : value,
+              style: TextStyle(
+                color: context.appTextPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.bodyMedium.copyWith(
-          color:
-              context.isDark ? AppColors.primary300 : const Color(0xFF4F8C37),
-          fontSize: 14,
-          height: 1.35,
-        ),
+        style: AppTextStyles.bodyMedium.copyWith(fontSize: 14, height: 1.5),
       ),
     );
   }
@@ -630,9 +658,7 @@ class _BookPrimaryButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary600,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.spacing28,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing28),
           shape: const StadiumBorder(),
         ),
         child: Row(
@@ -691,8 +717,9 @@ class _PreviewHeader extends StatelessWidget {
           constraints: const BoxConstraints.tightFor(width: 36, height: 36),
           icon: Icon(
             Icons.fullscreen,
-            color:
-                context.isDark ? AppColors.primary300 : AppColors.libraryGreen,
+            color: context.isDark
+                ? AppColors.primary300
+                : AppColors.libraryGreen,
             size: 26,
           ),
         ),
@@ -711,7 +738,7 @@ class _BookPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<String> pageUrls =
         book?.previewImageUrls.take(2).toList(growable: false) ??
-            const <String>[];
+        const <String>[];
     final double height = expanded ? 420 : 160;
 
     return SizedBox(
@@ -791,10 +818,12 @@ class _PreviewPagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color ink =
-        variant == 0 ? const Color(0xFF345D9D) : const Color(0xFF7A326A);
-    final Color accent =
-        variant == 0 ? const Color(0xFFE6B33B) : const Color(0xFF8DCA77);
+    final Color ink = variant == 0
+        ? const Color(0xFF345D9D)
+        : const Color(0xFF7A326A);
+    final Color accent = variant == 0
+        ? const Color(0xFFE6B33B)
+        : const Color(0xFF8DCA77);
 
     return ColoredBox(
       color: Colors.white,
@@ -873,8 +902,9 @@ class _ImportantPointsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color =
-        context.isDark ? AppColors.primary300 : AppColors.libraryGreen;
+    final Color color = context.isDark
+        ? AppColors.primary300
+        : AppColors.libraryGreen;
     return SizedBox(
       width: double.infinity,
       height: 48,
@@ -885,9 +915,7 @@ class _ImportantPointsButton extends StatelessWidget {
           side: BorderSide(
             color: context.isDark ? AppColors.primary700 : AppColors.primary200,
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.spacing20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing20),
           shape: const StadiumBorder(),
         ),
         child: Row(
