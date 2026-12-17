@@ -1229,5 +1229,11 @@
     "night_owl_d": "قرأت بعد منتصف الليل",
     "scholar": "عالِم",
     "scholar_d": "أنهِ عشرة كتب"
+  },
+  "book_preview": {
+    "see_all": "عرض الكل",
+    "pages": "عدد الصفحات: {count}",
+    "page_of": "صفحة {n} من {total}",
+    "zoom_hint": "انقر مرتين للتكبير"
   }
 }

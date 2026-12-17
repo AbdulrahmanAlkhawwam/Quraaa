@@ -15,6 +15,7 @@ import '../../domain/entities/library_book_entity.dart';
 import '../logic/book_details_cubit.dart';
 import '../logic/book_details_state.dart';
 import '../models/library_details_navigation_data.dart';
+import '../widget/book_preview.dart';
 import '../widget/book_purchase_bottom_sheet.dart';
 
 class BookDetailsScreen extends StatefulWidget {
@@ -129,11 +130,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         onPressed: () => _handlePrimaryAction(book),
                       ),
                       const SizedBox(height: AppSpacing.spacing32),
-                      _PreviewHeader(
-                        onExpand: () => _showPreview(context, book, title),
+                      BookPreviewStrip(
+                        title: title,
+                        pages: _previewPages(book),
                       ),
-                      const SizedBox(height: AppSpacing.spacing10),
-                      _BookPreview(book: book),
                       const SizedBox(height: AppSpacing.spacing28),
                       _ImportantPointsButton(
                         onPressed: isOwned
@@ -297,53 +297,14 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     );
   }
 
-  void _showPreview(
-    BuildContext context,
-    LibraryBookEntity? book,
-    String title,
-  ) {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext dialogContext) => Dialog(
-        insetPadding: const EdgeInsets.all(AppSpacing.spacing16),
-        backgroundColor: dialogContext.appCard,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.radius20),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.spacing16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleLarge.copyWith(
-                        color: dialogContext.appTextPrimary,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.spacing8),
-              InteractiveViewer(
-                minScale: 0.8,
-                maxScale: 4,
-                child: _BookPreview(book: book, expanded: true),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  /// The book's preview pages, or its cover when it has none.
+  List<String> _previewPages(LibraryBookEntity? book) {
+    final List<String> pages = (book?.previewImageUrls ?? const <String>[])
+        .where((String u) => u.trim().isNotEmpty)
+        .toList(growable: false);
+    if (pages.isNotEmpty) return pages;
+    final String cover = book?.coverImageUrl.trim() ?? '';
+    return cover.isEmpty ? const <String>[] : <String>[cover];
   }
 }
 
@@ -744,208 +705,6 @@ class _BookPrimaryButton extends StatelessWidget {
                 color: Colors.white,
                 size: 24,
               ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PreviewHeader extends StatelessWidget {
-  const _PreviewHeader({required this.onExpand});
-
-  final VoidCallback onExpand;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Text(
-            LocalizationConstants.libraryBookPreviewKey.tr(),
-            style: AppTextStyles.titleLarge.copyWith(
-              color: context.appTextPrimary,
-              fontSize: 17,
-            ),
-          ),
-        ),
-        IconButton(
-          onPressed: onExpand,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-          icon: Icon(
-            Icons.fullscreen,
-            color: context.isDark
-                ? AppColors.primary300
-                : AppColors.libraryGreen,
-            size: 26,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _BookPreview extends StatelessWidget {
-  const _BookPreview({required this.book, this.expanded = false});
-
-  final LibraryBookEntity? book;
-  final bool expanded;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<String> pageUrls =
-        book?.previewImageUrls.take(2).toList(growable: false) ??
-        const <String>[];
-    final double height = expanded ? 420 : 160;
-
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double coverWidth = (constraints.maxWidth * 0.34).clamp(
-            expanded ? 180.0 : 112.0,
-            expanded ? 260.0 : 150.0,
-          );
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _BookCover(
-                url: book?.coverImageUrl ?? '',
-                width: coverWidth,
-                height: height,
-              ),
-              const SizedBox(width: AppSpacing.spacing14),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.radius8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Expanded(
-                        child: _PreviewPage(
-                          url: pageUrls.isNotEmpty ? pageUrls.first : '',
-                          variant: 0,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Expanded(
-                        child: _PreviewPage(
-                          url: pageUrls.length > 1 ? pageUrls[1] : '',
-                          variant: 1,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _PreviewPage extends StatelessWidget {
-  const _PreviewPage({required this.url, required this.variant});
-
-  final String url;
-  final int variant;
-
-  @override
-  Widget build(BuildContext context) {
-    if (url.trim().isNotEmpty) {
-      return AppImage(
-        url,
-        width: double.infinity,
-        height: double.infinity,
-        fit: BoxFit.cover,
-        errorWidget: _PreviewPagePlaceholder(variant: variant),
-      );
-    }
-    return _PreviewPagePlaceholder(variant: variant);
-  }
-}
-
-class _PreviewPagePlaceholder extends StatelessWidget {
-  const _PreviewPagePlaceholder({required this.variant});
-
-  final int variant;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color ink = variant == 0
-        ? const Color(0xFF345D9D)
-        : const Color(0xFF7A326A);
-    final Color accent = variant == 0
-        ? const Color(0xFFE6B33B)
-        : AppColors.primary300;
-
-    return ColoredBox(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(7),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Container(width: 42, height: 5, color: ink),
-            const SizedBox(height: 5),
-            ...List<Widget>.generate(
-              4,
-              (int index) => Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Container(
-                  width: index.isEven ? double.infinity : 48,
-                  height: 2,
-                  color: const Color(0xFFB8B8B8),
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.28),
-                  border: Border.all(color: accent),
-                ),
-                child: Stack(
-                  children: <Widget>[
-                    Positioned(
-                      left: 8,
-                      right: 8,
-                      top: 12,
-                      child: Container(height: 5, color: ink),
-                    ),
-                    Positioned(
-                      left: 8,
-                      right: 20,
-                      top: 24,
-                      child: Container(
-                        height: 3,
-                        color: ink.withValues(alpha: 0.55),
-                      ),
-                    ),
-                    Positioned(
-                      left: 14,
-                      right: 14,
-                      bottom: 12,
-                      child: Icon(
-                        variant == 0 ? Icons.public : Icons.family_restroom,
-                        color: ink,
-                        size: 34,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 5),
-            Container(width: double.infinity, height: 2, color: Colors.black26),
-            const SizedBox(height: 3),
-            Container(width: 54, height: 2, color: Colors.black26),
           ],
         ),
       ),

@@ -1231,5 +1231,11 @@
     "night_owl_d": "Read after midnight",
     "scholar": "Scholar",
     "scholar_d": "Finish ten books"
+  },
+  "book_preview": {
+    "see_all": "See all",
+    "pages": "{count} pages",
+    "page_of": "Page {n} of {total}",
+    "zoom_hint": "Double tap to zoom"
   }
 }
