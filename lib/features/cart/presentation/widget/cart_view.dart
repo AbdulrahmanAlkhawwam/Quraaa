@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
@@ -78,12 +79,21 @@ class _CartViewState extends State<CartView> {
     }
   }
 
+  /// Payment pages must be https. Debug builds also accept http on the
+  /// device's own loopback, for a local backend reached through adb reverse.
+  bool _isAllowedCheckoutUri(Uri uri) {
+    if (uri.scheme == 'https') return true;
+    return kDebugMode &&
+        uri.scheme == 'http' &&
+        (uri.host == 'localhost' || uri.host == '127.0.0.1');
+  }
+
   Future<void> _openStripeCheckout(
     CheckoutCubit cubit,
     OrderCheckout checkout,
   ) async {
     final Uri? checkoutUri = Uri.tryParse(checkout.checkoutUrl);
-    if (checkoutUri == null || checkoutUri.scheme != 'https') {
+    if (checkoutUri == null || !_isAllowedCheckoutUri(checkoutUri)) {
       cubit.reset();
       if (mounted) {
         context.showResolvedErrorSnackBar(

@@ -70,9 +70,13 @@ class SellBookRemoteDataSourceImpl implements SellBookRemoteDataSource {
         throw const ValidationException(message: 'Book ISBN is required.');
       }
       if (draft.method == SellBookMethod.isbn) {
-        final Response<dynamic> validation = await _httpHelper.get(
-          ApiEndpoints.validateIsbn(isbn),
-        );
+        final Response<dynamic> validation;
+        try {
+          validation = await _httpHelper.get(ApiEndpoints.validateIsbn(isbn));
+        } on DioException catch (error) {
+          // Only here does a 404 mean "no book with this ISBN".
+          throw _mapDioException(error, notFoundIsIsbn: true);
+        }
         if (validation.data != true) {
           throw const ValidationException(
             message: 'No published book was found for the entered ISBN.',
@@ -114,8 +118,11 @@ class SellBookRemoteDataSourceImpl implements SellBookRemoteDataSource {
     };
   }
 
-  AppException _mapDioException(DioException error) {
-    if (error.response?.statusCode == 404) {
+  AppException _mapDioException(
+    DioException error, {
+    bool notFoundIsIsbn = false,
+  }) {
+    if (notFoundIsIsbn && error.response?.statusCode == 404) {
       return const NotFoundException(
         message: 'No published book was found for the entered ISBN.',
       );

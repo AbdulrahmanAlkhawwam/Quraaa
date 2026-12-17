@@ -13,9 +13,16 @@ class BookRatingSummaryModel extends BookRatingSummary {
         .map((Map item) => BookCommentModel.parseInt(item['score']))
         .where((int score) => score > 0)
         .toList(growable: false);
-    final double average = scores.isEmpty
-        ? 0
-        : scores.reduce((int left, int right) => left + right) / scores.length;
+    // Prefer the server's average over every review; the page holds at most
+    // 100 of them.
+    final double? serverAverage = double.tryParse(
+      page['averageRating']?.toString() ?? '',
+    );
+    final double average = serverAverage ??
+        (scores.isEmpty
+            ? 0
+            : scores.reduce((int left, int right) => left + right) /
+                scores.length);
     return BookRatingSummaryModel(
       average: average,
       count: BookCommentModel.parseInt(page['totalCount']),

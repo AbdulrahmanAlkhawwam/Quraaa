@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/errors/error_mapper.dart';
+import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/use_cases/use_case.dart';
 import '../../domain/entities/favorite_book.dart';
@@ -61,12 +62,17 @@ class FavoriteBooksRepositoryImpl implements FavoriteBooksRepository {
       if (_knownBookIds.contains(bookId)) return true;
       int pageNumber = 1;
       while (true) {
-        final FavoriteBooksPageModel model = await _remoteDataSource
-            .getFavoriteBooks(
-              pageNumber: pageNumber,
-              pageSize: 100,
-              searchTerm: '',
-            );
+        final FavoriteBooksPageModel model;
+        try {
+          model = await _remoteDataSource.getFavoriteBooks(
+            pageNumber: pageNumber,
+            pageSize: 100,
+            searchTerm: '',
+          );
+        } on UnauthorizedException {
+          // A guest has no favorites; this is not an error to show.
+          return false;
+        }
         _knownBookIds.addAll(model.items.map((item) => item.bookId));
         if (_knownBookIds.contains(bookId)) return true;
         if (!model.hasNextPage || model.items.isEmpty) return false;

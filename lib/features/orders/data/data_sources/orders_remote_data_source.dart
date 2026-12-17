@@ -151,14 +151,21 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
       return Future.wait(
         summaries.map((Map<String, dynamic> summary) async {
           final String id = summary['orderId']?.toString() ?? '';
-          if (id.isEmpty) return AccountOrderModel.fromJson(summary);
+          // A summary that already lists its items is the full order: no
+          // need for one more request per order.
+          if (id.isEmpty || summary['items'] is List) {
+            return AccountOrderModel.fromJson(summary);
+          }
           try {
             final Response<dynamic> details = await _httpHelper.get(
               ApiEndpoints.order(id),
             );
-            if (details.data is Map) {
+            final Object? data = details.data;
+            if (data is Map) {
+              // Same unwrapping as getOrder: { "order": { ... } } or the order.
+              final Object? wrapped = data['order'];
               return AccountOrderModel.fromJson(
-                Map<String, dynamic>.from(details.data as Map),
+                Map<String, dynamic>.from(wrapped is Map ? wrapped : data),
               );
             }
           } on DioException {
@@ -340,7 +347,9 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
     for (final Object? rawItem in rawItems) {
       if (rawItem is! Map) continue;
       final Map<String, dynamic> item = Map<String, dynamic>.from(rawItem);
-      final String status = item['status']?.toString().toLowerCase() ?? '';
+      final String status =
+          (item['status'] ?? item['orderStatus'])?.toString().toLowerCase() ??
+              '';
       final String paymentStatus =
           item['paymentStatus']?.toString().toLowerCase() ?? '';
       final String orderId = item['orderId']?.toString().trim() ?? '';

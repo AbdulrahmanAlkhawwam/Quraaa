@@ -74,13 +74,15 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   }
 
   @override
-  Future<void> deleteLocation(ProfileLocation location) => _voidRequest(
-        () => _httpHelper.delete(
-          location.id == null
-              ? ApiEndpoints.profileLocation
-              : ApiEndpoints.profileLocationById(location.id!),
-        ),
-      );
+  Future<void> deleteLocation(ProfileLocation location) async {
+    final String? id = location.id;
+    // A location without an id was never saved, so there is nothing to
+    // delete (DELETE /profile/locations without an id deletes nothing).
+    if (id == null || id.isEmpty) return;
+    await _voidRequest(
+      () => _httpHelper.delete(ApiEndpoints.profileLocationById(id)),
+    );
+  }
 
   @override
   Future<void> setDefaultLocation(String locationId) => _voidRequest(

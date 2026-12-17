@@ -52,12 +52,20 @@ class BookEngagementRemoteDataSourceImpl
 
   @override
   Future<BookCommentModel?> getMyReview(String bookId) async {
-    final Response<dynamic> response = await _http.get(
-      ApiEndpoints.myBookReview(bookId),
-      options: Options(
-        validateStatus: (int? status) => status == 200 || status == 404,
-      ),
-    );
+    final Response<dynamic> response;
+    try {
+      response = await _http.get(
+        ApiEndpoints.myBookReview(bookId),
+        options: Options(
+          validateStatus: (int? status) => status == 200 || status == 404,
+        ),
+      );
+    } on DioException catch (error) {
+      // A guest has no review. By now the interceptor has already refreshed
+      // a signed-in user's expired token, so a 401 here means "not signed in".
+      if (error.response?.statusCode == 401) return null;
+      rethrow;
+    }
     if (response.statusCode == 404) return null;
     if (response.data is! Map) return null;
     return BookCommentModel.fromJson(
