@@ -405,8 +405,8 @@ This documentation is structured as a complete, cross-linked knowledge base. Eve
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/quraaa/quraaa-app.git
-cd quraaa-app
+git clone https://github.com/AbdulrahmanAlkhawwam/katateeb.git
+cd katateeb
 
 # 2. Install dependencies
 flutter pub get

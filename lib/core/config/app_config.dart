@@ -37,7 +37,7 @@ abstract class AppConfig {
     return defaultHost;
   }
 
-  /// The deployed Quraaa API (github.com/AbdulrahmanAlkhawwam/quraaa-api).
+  /// The deployed API (github.com/AbdulrahmanAlkhawwam/katateeb-api).
   static const String defaultHost = 'https://quraaa-api.vercel.app';
 
   /// API path segment appended after the host.

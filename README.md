@@ -1,16 +1,44 @@
-# Quraaa
-
-An Arabic-first reading app built with Flutter: discover books and libraries, buy and read them, sell your own copies, and ask an AI assistant about what you read.
-
-<!-- Screenshots: add images to docs/ and reference them here, e.g.
 <p align="center">
-  <img src="docs/screenshots/home.png" width="240" alt="Home">
-  <img src="docs/screenshots/book-details.png" width="240" alt="Book details">
-  <img src="docs/screenshots/reader.png" width="240" alt="PDF reader">
+  <img src="assets/images/branding/quraaa_icon.svg" width="112" alt="Katateeb icon: three stacked books">
 </p>
--->
 
-> Status: in active development. The app talks to a separate backend API, which is not part of this repository.
+<h1 align="center">Katateeb · كتاتيب</h1>
+
+<p align="center">
+  A bilingual (Arabic / English) book app built with Flutter: find books, authors and libraries,<br>
+  preview real pages, buy and read, and sell your own copies.
+</p>
+
+<p align="center">
+  <a href="https://github.com/AbdulrahmanAlkhawwam/katateeb/releases/latest"><img src="https://img.shields.io/badge/Download-Android%20APK-0F9D58?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android APK"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home-ar.webp" width="190" alt="Home in Arabic: pick of the day, order status and authors">
+  <img src="docs/screenshots/book-ar.webp" width="190" alt="Book page with a 3D cover, details and preview">
+  <img src="docs/screenshots/library-ar.webp" width="190" alt="Library page with rating, authors and recent books">
+  <img src="docs/screenshots/badges-ar.webp" width="190" alt="Badges screen with 3D medals">
+</p>
+
+> **Demo project.** The catalogue is sample content: public-domain books with generated covers, and fictional libraries. The app talks to its own backend API, kept in a separate repository. The project was first named *Quraaa*, so that name still appears in the package id and the deep links.
+
+## Screenshots
+
+**Arabic, light**
+
+<p align="center">
+  <img src="docs/screenshots/shelves-ar.webp" width="190" alt="Recommended and most popular books on shelves">
+  <img src="docs/screenshots/authors-ar.webp" width="190" alt="Authors tab">
+  <img src="docs/screenshots/preview-ar.webp" width="190" alt="Full-screen page preview">
+</p>
+
+**English, dark**
+
+<p align="center">
+  <img src="docs/screenshots/home-en-dark.webp" width="190" alt="Home in English, dark mode">
+  <img src="docs/screenshots/book-en-dark.webp" width="190" alt="Book page in English, dark mode">
+  <img src="docs/screenshots/search-en-dark.webp" width="190" alt="Search results in dark mode">
+</p>
 
 ## Features
 
@@ -22,8 +50,10 @@ An Arabic-first reading app built with Flutter: discover books and libraries, bu
 - Account type (membership) screen with Free, Plus and Premium plans
 
 **Discovery**
-- Home feed with recommended and most-popular books, stores and audiobooks sections
-- Book catalogue, search, and library, book and author detail pages
+- Home feed with a pick of the day, authors, and shelves of recommended and most-popular books
+- Arabic books for the Arabic interface, English books for the English one
+- Page preview with swipe, zoom and thumbnails
+- Book catalogue, search by book, author or library, and library, book and author pages
 - Favourites list
 
 **Shopping and orders**
@@ -42,9 +72,8 @@ An Arabic-first reading app built with Flutter: discover books and libraries, bu
 - Screenshot blocking while a book is open (on supported platforms)
 - Local file explorer to open documents stored on the device, with an "opened files" history
 
-**AI and community**
-- Book assistant: ask questions about selected books (summarise, main headings, about the author, find a book)
-- AI text tools: explain selected text and translate a page of a purchased book
+**Community**
+- Badges for reading activity (sample data for now)
 - Ratings and reviews (add, edit, delete) and reporting a book
 
 **App settings**
@@ -120,7 +149,7 @@ Fonts: Thmanyah Sans and Thmanyah Serif Display (bundled in `assets/fonts/`).
 
 - Flutter SDK with Dart `^3.12.0` (CI uses Flutter 3.44.2, stable channel)
 - A Firebase project (Cloud Messaging and Crashlytics)
-- A running instance of the Quraaa backend API
+- Nothing else: the app uses the deployed demo API unless you point it at your own
 
 ### 1. Install dependencies
 
@@ -146,22 +175,23 @@ All configuration is read at compile time with `--dart-define`. Nothing is loade
 
 | Name | Required | Purpose |
 |---|---|---|
-| `HOST` | Yes in release | Backend host; `https://` is added if no scheme is given |
-| `BASEURL` | Yes in release | API path segment after the host |
+| `HOST` | No | Backend host (defaults to the deployed demo API); `https://` is added if no scheme is given |
+| `BASEURL` | No | API path segment after the host (default `api`) |
 | `APP_ENV` | No | `development` or `production` (defaults from build mode) |
 | `LATEST_VERSION` | No | Latest published app version |
 | `TELEGRAM_BOT_TOKEN` | No | Bot used for error reports; reporting is disabled when empty |
 | `TELEGRAM_CHAT_ID` | No | Chat that receives error reports |
 
-In debug builds, `HOST` and `BASEURL` fall back to local development defaults.
-
 ### 4. Run
 
 ```bash
-flutter run \
-  --dart-define=HOST=<your-api-host> \
-  --dart-define=BASEURL=<api-path> \
-  --dart-define=APP_ENV=development
+flutter run
+```
+
+To use your own backend:
+
+```bash
+flutter run --dart-define=HOST=<your-api-host> --dart-define=BASEURL=<api-path>
 ```
 
 ### Tests and analysis
@@ -183,6 +213,15 @@ flutter test
 - Arabic switches the whole UI to right-to-left through Flutter's locale handling.
 
 To add a string, add the same key to both JSON files and use `'feature.key'.tr()` in the widget.
+
+## Team
+
+| | |
+|---|---|
+| **Abdulrahman Alkhawwam** | [@AbdulrahmanAlkhawwam](https://github.com/AbdulrahmanAlkhawwam) |
+| **Ali Asaad** | [@AliAsaad715](https://github.com/AliAsaad715) |
+| **Noureddine Al Sati** | [@NourDeenSati](https://github.com/NourDeenSati) |
+| **Hadi Al-Mirie** | [@Hadi-Al-Mirie](https://github.com/Hadi-Al-Mirie) |
 
 ## Security
 
