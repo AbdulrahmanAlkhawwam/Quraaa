@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:quraaa/core/shared.dart';
 
@@ -46,14 +47,21 @@ abstract class AppTheme {
       outlinedButtonTheme: outlinedButtonTheme(c),
       textButtonTheme: textButtonTheme(c),
       inputDecorationTheme: textInputFeildTheme(c),
-      // New pages fade and slide forward; iOS keeps its native swipe-back.
-      pageTransitionsTheme: const PageTransitionsTheme(
+      // New pages zoom gently in over a fade; iOS keeps its native
+      // swipe-back.
+      pageTransitionsTheme: PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.android: SharedAxisPageTransitionsBuilder(
+            transitionType: SharedAxisTransitionType.scaled,
+            fillColor: background,
+          ),
+          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: SharedAxisPageTransitionsBuilder(
+            transitionType: SharedAxisTransitionType.scaled,
+            fillColor: background,
+          ),
+          TargetPlatform.macOS: const CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: const FadeForwardsPageTransitionsBuilder(),
         },
       ),
       dividerTheme: DividerThemeData(

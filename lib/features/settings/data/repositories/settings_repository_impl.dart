@@ -117,11 +117,6 @@ class SettingsRepositoryImpl extends SettingsRepository {
       action: SettingsSectionAction.navigate,
     ),
     SettingsSection(
-      id: 'ai_text_tools',
-      labelKey: 'settings.library.aiTextTools',
-      action: SettingsSectionAction.navigate,
-    ),
-    SettingsSection(
       id: 'wishlist',
       labelKey: 'settings.library.wishlist',
       action: SettingsSectionAction.navigate,

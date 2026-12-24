@@ -20,7 +20,10 @@ void main() {
         reason: 'Every English translation key must exist in Arabic.',
       );
       expect(
-        arabicKeys.difference(englishKeys),
+        // Arabic has plural forms that English does not use.
+        arabicKeys
+            .difference(englishKeys)
+            .where((key) => !RegExp(r'\.(zero|two|few|many)$').hasMatch(key)),
         isEmpty,
         reason: 'Every Arabic translation key must exist in English.',
       );

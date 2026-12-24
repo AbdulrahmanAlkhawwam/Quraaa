@@ -29,6 +29,7 @@ class LocalizationConstants {
   static const String homeNotificationTitleKey = 'home.notification.title';
   static const String homeNavHomeKey = 'home.nav.home';
   static const String homeNavLibrariesKey = 'home.nav.libraries';
+  static const String homeNavAuthorsKey = 'home.nav.authors';
   static const String homeNavUserBooksKey = 'home.nav.user_books';
   static const String homeNavAudioBookKey = 'home.nav.audio_book';
   static const String homeNavAiKey = 'home.nav.ai';

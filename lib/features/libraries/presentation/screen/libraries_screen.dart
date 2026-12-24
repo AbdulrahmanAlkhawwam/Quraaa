@@ -1,14 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/localization/localization_constants.dart';
 import '../../../home/presentation/widget/home_app_bar.dart';
 import '../../../../core/shared.dart';
-import '../../../../core/widgets/animated_search_bar.dart';
 import '../../../settings/settings.dart';
 import '../../domain/entities/library_entity.dart';
 import '../logic/libraries_cubit.dart';
@@ -35,33 +36,13 @@ class LibrariesScreen extends StatelessWidget {
 class _LibrariesView extends StatelessWidget {
   const _LibrariesView();
 
-  void _onNavItemTapped(BuildContext context, int index, String route) {
-    if (route != AppRoutes.libraries) {
-      context.goTo(route);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
       appBar: _buildAppBar(context),
-      body: Stack(
-        children: <Widget>[
-          const _LibrariesBody(),
-          PositionedDirectional(
-            start: 0,
-            end: 0,
-            bottom: 0,
-            child: HomeBottomNav(
-              currentIndex: 1,
-              onTap: (int index, String route) =>
-                  _onNavItemTapped(context, index, route),
-            ),
-          ),
-        ],
-      ),
+      body: const _LibrariesBody(),
     );
   }
 
@@ -80,53 +61,49 @@ class _LibrariesBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Color> backgroundColors = context.isDark
-        ? <Color>[AppColors.neutralBackgroundDark, AppColors.surfaceDark]
-        : <Color>[AppColors.neutralBackground, AppColors.primary50];
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: backgroundColors,
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
+    final bool dark = context.isDark;
+    return ColoredBox(
+      color: context.appBackground,
       child: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.spacing16,
-              ),
-              child: AnimatedSearchBar(
-                suggestions: const <String>[
-                  'History',
-                  'Mathematics',
-                  'Humanity',
-                  'Science',
-                  'Artificial Intelligence',
-                  'Novels',
-                  'Programming',
-                ],
-                onTap: () => context.pushTo(AppRoutes.search),
-                backgroundColor: context.appCard,
-                textColor: context.appTextPrimary,
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: AppEntrance(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      LocalizationConstants.homeNavLibrariesKey.tr(),
+                      style: TextStyle(
+                        fontFamily: 'Thmanyah Serif Display',
+                        fontSize: 30,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: dark
+                            ? AppColors.textPrimaryDark
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'libraries_tab.subtitle'.tr(),
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: context.appTextSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _SearchButton(
+                      onTap: () => context.pushTo(AppRoutes.search),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.spacing24),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.spacing16,
-              ),
-              child: Text(
-                LocalizationConstants.homeBestSellersKey.tr(),
-                style: AppTextStyles.h4.copyWith(color: context.appTextPrimary),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.spacing16),
-            const Expanded(child: _LibrariesPagedGrid()),
+            const Expanded(child: _LibrariesPagedList()),
           ],
         ),
       ),
@@ -134,32 +111,74 @@ class _LibrariesBody extends StatelessWidget {
   }
 }
 
-class _LibrariesPagedGrid extends StatelessWidget {
-  const _LibrariesPagedGrid();
+class _SearchButton extends StatelessWidget {
+  const _SearchButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPressable(
+      child: Material(
+        color: context.appCard,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Container(
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: context.appBorder),
+            ),
+            child: Row(
+              children: <Widget>[
+                HugeIcon(
+                  icon: HugeIcons.strokeRoundedSearch01,
+                  color: context.appTextTertiary,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'libraries_tab.search'.tr(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: context.appTextTertiary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LibrariesPagedList extends StatelessWidget {
+  const _LibrariesPagedList();
 
   @override
   Widget build(BuildContext context) {
     final LibrariesCubit cubit = context.watch<LibrariesCubit>();
 
-    return PagedGridView<int, LibraryEntity>(
+    return PagedListView<int, LibraryEntity>.separated(
       pagingController: cubit.state.pagingController,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.spacing16,
+      padding: EdgeInsets.fromLTRB(
+        16,
         0,
-        AppSpacing.spacing16,
-        128,
+        16,
+        120 + MediaQuery.paddingOf(context).bottom,
       ),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: AppSpacing.spacing16,
-        crossAxisSpacing: AppSpacing.spacing16,
-        childAspectRatio: 0.75,
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       builderDelegate: PagedChildBuilderDelegate<LibraryEntity>(
         itemBuilder: (BuildContext context, LibraryEntity library, int index) {
-          // Stagger the first rows; later pages only by column.
           return AppEntrance(
-            index: index < 6 ? index : index % 2,
+            index: index < 6 ? index : 0,
             child: AppPressable(child: _LibraryCard(library: library)),
           );
         },
@@ -175,16 +194,19 @@ class _LibrariesPagedGrid extends StatelessWidget {
               LocalizationConstants.errorsNoInternetMessageKey.tr(),
           onRetry: cubit.state.pagingController.retryLastFailedRequest,
         ),
-        firstPageProgressIndicatorBuilder: (_) =>
-            const Center(child: CircularProgressIndicator()),
-        newPageProgressIndicatorBuilder: (_) =>
-            const Center(child: CircularProgressIndicator()),
+        firstPageProgressIndicatorBuilder: (_) => const _LibrariesShimmer(),
+        newPageProgressIndicatorBuilder: (_) => const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        ),
         noItemsFoundIndicatorBuilder: (_) => const _EmptyIndicator(),
       ),
     );
   }
 }
 
+/// A library as a wide card: its image on the start side, then the name,
+/// the place and a "Visit" pill.
 class _LibraryCard extends StatelessWidget {
   const _LibraryCard({required this.library});
 
@@ -192,114 +214,161 @@ class _LibraryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.pushTo('/libraries/${library.id}', extra: library),
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.appCard,
-          borderRadius: BorderRadius.circular(AppRadius.radius20),
-          border: Border.all(color: context.appBorder),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: AppColors.libraryGreen.withValues(
-                alpha: context.isDark ? 0.0 : 0.07,
+    final bool dark = context.isDark;
+    final String image = library.libraryImage.isNotEmpty
+        ? library.libraryImage
+        : library.headerImage;
+
+    return Material(
+      color: context.appCard,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () => context.pushTo('/libraries/${library.id}', extra: library),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: context.appBorder),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 92,
+                height: 112,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: context.appSubtleSurface,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: AppImage(
+                  image,
+                  width: 92,
+                  height: 112,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorWidget: Center(
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedStore04,
+                      color: dark ? AppColors.primary300 : AppColors.primary600,
+                      size: 34,
+                    ),
+                  ),
+                ),
               ),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  AppImage(
-                    library.libraryImage.isNotEmpty
-                        ? library.libraryImage
-                        : library.headerImage,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    // Covers are portrait with the name at the top: keep it visible.
-                    alignment: Alignment.topCenter,
-                    errorWidget: Container(
-                      color: context.appSubtleSurface,
-                      child: const Center(
-                        child: Icon(
-                          Icons.store_outlined,
-                          color: AppColors.primary600,
-                          size: 48,
-                        ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      library.libraryName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Thmanyah Serif Display',
+                        fontSize: 20,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                        color: dark
+                            ? AppColors.textPrimaryDark
+                            : AppColors.textPrimary,
                       ),
                     ),
-                  ),
-                  // Soft shade where the image meets the text.
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment(0, 0.4),
-                        end: Alignment.bottomCenter,
-                        colors: <Color>[Colors.transparent, Color(0x33000000)],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.spacing12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    library.libraryName,
-                    style: AppTextStyles.titleMedium.copyWith(
-                      fontSize: 17,
-                      color: context.isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.libraryGreen,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppSpacing.spacing4),
-                  Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.location_on_rounded,
-                        size: 15,
-                        color: AppColors.gold,
-                      ),
-                      const SizedBox(width: 3),
-                      Expanded(
-                        child: Text(
-                          library.location,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: context.appTextSecondary,
+                    const SizedBox(height: 6),
+                    if (library.location.trim().isNotEmpty)
+                      Row(
+                        children: <Widget>[
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedLocation01,
+                            color: dark
+                                ? AppColors.primary300
+                                : AppColors.primary600,
+                            size: 15,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              library.location,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: context.appTextSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.spacing4),
-                  Text(
-                    library.email,
-                    style: AppTextStyles.caption.copyWith(
-                      color: context.appTextTertiary,
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        6,
+                        8,
+                        6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: dark
+                            ? AppColors.primary600.withValues(alpha: 0.2)
+                            : AppColors.primary50,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            'libraries_tab.visit'.tr(),
+                            style: AppTextStyles.caption.copyWith(
+                              color: dark
+                                  ? AppColors.primary300
+                                  : AppColors.primary700,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          HugeIcon(
+                            icon: context.isRTL
+                                ? HugeIcons.strokeRoundedArrowLeft01
+                                : HugeIcons.strokeRoundedArrowRight01,
+                            color: dark
+                                ? AppColors.primary300
+                                : AppColors.primary700,
+                            size: 16,
+                          ),
+                        ],
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LibrariesShimmer extends StatelessWidget {
+  const _LibrariesShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = context.isDark;
+    return Shimmer.fromColors(
+      baseColor: dark ? AppColors.outlineDark : AppColors.surface,
+      highlightColor: dark ? AppColors.surfaceDark : Colors.white,
+      child: Column(
+        children: List<Widget>.generate(
+          4,
+          (_) => Container(
+            height: 134,
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
             ),
-          ],
+          ),
         ),
       ),
     );

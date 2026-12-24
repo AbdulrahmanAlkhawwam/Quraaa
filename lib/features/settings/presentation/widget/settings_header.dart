@@ -1,33 +1,32 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-import '../../../../core/constants/app_icons.dart';
+import '../../../../core/constants/app_routes.dart';
+import '../../../../core/di/injection_container.dart';
+import '../../../../core/error_monitoring/user_context_provider.dart';
 import '../../../../core/localization/localization_constants.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/extensions/app_context.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/settings_tab.dart';
 import 'settings_palette.dart';
 
+/// A calm header: a back button and the title, and under them a profile
+/// card that folds away as the list scrolls.
 class SettingsHeader extends SliverPersistentHeaderDelegate {
-  const SettingsHeader({required this.activeTab});
+  const SettingsHeader({required this.activeTab, this.topPadding = 0});
 
   final SettingsTab activeTab;
+  final double topPadding;
 
-  static const double _expandedHeight = 380;
-  static const double _collapsedHeight = 72;
-  static const double _avatarMaxSize = 210;
-
-  double _progress(double shrinkOffset) {
-    return (shrinkOffset / (_expandedHeight - _collapsedHeight)).clamp(0, 1);
-  }
+  static const double _bar = 64;
+  static const double _card = 96;
 
   @override
-  double get maxExtent => _expandedHeight;
+  double get maxExtent => topPadding + _bar + _card;
 
   @override
-  double get minExtent => _collapsedHeight;
+  double get minExtent => topPadding + _bar;
 
   @override
   Widget build(
@@ -35,86 +34,140 @@ class SettingsHeader extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    final double progress = _progress(shrinkOffset);
-    final double avatarSize = _avatarMaxSize * (1 - progress);
-    final double avatarOpacity = 1 - progress;
     final SettingsPalette palette = SettingsPalette.of(context);
+    final double progress = (shrinkOffset / _card).clamp(0, 1);
+    final String name = sl.isRegistered<UserContextProvider>()
+        ? sl<UserContextProvider>().snapshot.userName?.trim() ?? ''
+        : '';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: palette.header,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
-      child: SafeArea(
-        bottom: false,
+    return ColoredBox(
+      color: palette.background,
+      child: Padding(
+        padding: EdgeInsets.only(top: topPadding),
         child: Stack(
           children: <Widget>[
-            Positioned(
-              top: 32,
-              left: 0,
-              right: 0,
-              child: Opacity(
-                opacity: 1 - progress,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Row(
-                    children: <Widget>[
-                      IconButton(
-                        tooltip:
-                            MaterialLocalizations.of(context).backButtonTooltip,
-                        onPressed: () => context.back(),
-                        icon: HugeIcon(
-                          icon: context.isRTL ? HugeIcons.strokeRoundedArrowRight01 : HugeIcons.strokeRoundedArrowLeft01,
-                          color: palette.text,
-                          size: 25,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          LocalizationConstants.settingsTitleKey.tr(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.explorerTitle().copyWith(
+            PositionedDirectional(
+              start: 16,
+              end: 16,
+              top: 10,
+              height: 44,
+              child: Row(
+                children: <Widget>[
+                  Material(
+                    color: context.appSubtleSurface,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => context.back(),
+                      child: SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Center(
+                          child: HugeIcon(
+                            icon: context.isRTL
+                                ? HugeIcons.strokeRoundedArrowRight01
+                                : HugeIcons.strokeRoundedArrowLeft01,
                             color: palette.text,
-                            fontSize: 30,
+                            size: 22,
                           ),
                         ),
                       ),
-                      if (activeTab.id == 'settings')
-                        IconButton(
-                          tooltip: LocalizationConstants.settingsEditKey.tr(),
-                          onPressed: () {
-                            // Placeholder: edit settings is not supported yet.
-                          },
-                          icon: HugeIcon(
-                            icon: HugeIcons.strokeRoundedEdit02,
-                            color: palette.text,
-                            size: 27,
-                          ),
-                        )
-                      else
-                        const SizedBox(width: 48),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      LocalizationConstants.settingsTitleKey.tr(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Thmanyah Serif Display',
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        color: palette.text,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 18,
+            PositionedDirectional(
+              start: 16,
+              end: 16,
+              top: _bar + 4 - shrinkOffset.clamp(0, _card),
+              height: _card - 12,
               child: Opacity(
-                opacity: avatarOpacity,
-                child: SizedBox(
-                  width: avatarSize,
-                  height: avatarSize,
-                  child: avatarSize > 40
-                      ? SvgPicture.asset(
-                          AppIcons.man,
-                          fit: BoxFit.contain,
-                        )
-                      : const SizedBox.shrink(),
+                opacity: 1 - progress,
+                child: Material(
+                  color: AppColors.primary600,
+                  borderRadius: BorderRadius.circular(22),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () =>
+                        context.pushTo(AppRoutes.settingsPersonalInformation),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: <Widget>[
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: HugeIcon(
+                                icon: HugeIcons.strokeRoundedUser,
+                                color: Colors.white,
+                                size: 26,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  name.isEmpty
+                                      ? LocalizationConstants.homeDrawerUserKey
+                                            .tr()
+                                      : name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: 'Thmanyah Serif Display',
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'settings.profile.myPersonalInformation'.tr(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          HugeIcon(
+                            icon: context.isRTL
+                                ? HugeIcons.strokeRoundedArrowLeft01
+                                : HugeIcons.strokeRoundedArrowRight01,
+                            color: Colors.white.withValues(alpha: 0.85),
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -125,7 +178,5 @@ class SettingsHeader extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  bool shouldRebuild(covariant SettingsHeader oldDelegate) {
-    return true;
-  }
+  bool shouldRebuild(covariant SettingsHeader oldDelegate) => true;
 }

@@ -18,15 +18,27 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..forward();
+
   @override
   void initState() {
     super.initState();
     unawaited(_redirectToStartupRoute());
   }
 
+  @override
+  void dispose() {
+    _intro.dispose();
+    super.dispose();
+  }
+
   Future<void> _redirectToStartupRoute() async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    await Future<void>.delayed(const Duration(milliseconds: 1300));
     final String targetRoute = await resolveStartupRoute();
     if (!mounted) {
       return;
@@ -45,9 +57,10 @@ class _SplashScreenState extends State<SplashScreen> {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color background = isDark
         ? AppColors.neutralBackgroundDark
-        : AppColors.primary50;
-    final Brightness iconBrightness =
-        isDark ? Brightness.light : Brightness.dark;
+        : AppColors.neutralBackground;
+    final Brightness iconBrightness = isDark
+        ? Brightness.light
+        : Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -65,14 +78,70 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const _SplashBookMark(),
-                const SizedBox(height: 24),
-                SvgPicture.asset(
-                  AppImages.quraaaWordmark,
-                  width: 113.273,
-                  height: 33.404,
-                  fit: BoxFit.contain,
-                  semanticsLabel: LocalizationConstants.appNameKey.tr(),
+                // The book rises and tips towards the reader, then the
+                // name fades up beneath it.
+                AnimatedBuilder(
+                  animation: _intro,
+                  builder: (BuildContext context, Widget? child) {
+                    final double t = Curves.easeOutBack.transform(
+                      (_intro.value / 0.75).clamp(0.0, 1.0),
+                    );
+                    return Opacity(
+                      opacity: (_intro.value * 2.5).clamp(0.0, 1.0),
+                      child: Transform(
+                        alignment: Alignment.bottomCenter,
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.0018)
+                          ..translateByDouble(0, 30 * (1 - t), 0, 1)
+                          ..rotateX(0.9 * (1 - t))
+                          ..scaleByDouble(
+                            0.85 + 0.15 * t,
+                            0.85 + 0.15 * t,
+                            1,
+                            1,
+                          ),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: SvgPicture.asset(
+                    AppImages.quraaaMark,
+                    width: 136,
+                    height: 112,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                FadeTransition(
+                  opacity: CurvedAnimation(
+                    parent: _intro,
+                    curve: const Interval(0.5, 1, curve: Curves.easeOut),
+                  ),
+                  child: SlideTransition(
+                    position:
+                        Tween<Offset>(
+                          begin: const Offset(0, 0.6),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: _intro,
+                            curve: const Interval(
+                              0.5,
+                              1,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ),
+                        ),
+                    child: Text(
+                      LocalizationConstants.appNameKey.tr(),
+                      style: const TextStyle(
+                        fontFamily: 'Thmanyah Serif Display',
+                        fontSize: 34,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary700,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -81,94 +150,4 @@ class _SplashScreenState extends State<SplashScreen> {
       ),
     );
   }
-}
-
-class _SplashBookMark extends StatelessWidget {
-  const _SplashBookMark();
-
-  static const List<_BookLayer> _layers = <_BookLayer>[
-    _BookLayer(width: 63.545, height: 48, color: Color(0xFF89E219), radius: 24),
-    _BookLayer(
-      width: 77.667,
-      height: 34.909,
-      color: Color(0xFF58CC02),
-      radius: 16,
-    ),
-    _BookLayer(
-      width: 91.788,
-      height: 21.818,
-      color: Color(0xFF43C000),
-      radius: 8,
-    ),
-    _BookLayer(
-      width: 105.909,
-      height: 8.727,
-      color: Color(0xFFA56644),
-      radius: 4,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 183.576,
-      height: 48,
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: _layers
-            .map(
-              (_BookLayer layer) => Positioned(
-                top: 48 - layer.height,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.diagonal3Values(-1, 1, 1),
-                      child: _BookPage(layer: layer),
-                    ),
-                    _BookPage(layer: layer),
-                  ],
-                ),
-              ),
-            )
-            .toList(),
-      ),
-    );
-  }
-}
-
-class _BookPage extends StatelessWidget {
-  const _BookPage({required this.layer});
-
-  final _BookLayer layer;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: layer.width,
-      height: layer.height,
-      decoration: BoxDecoration(
-        color: layer.color,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(layer.radius),
-          bottomRight: Radius.circular(layer.radius),
-        ),
-      ),
-    );
-  }
-}
-
-class _BookLayer {
-  const _BookLayer({
-    required this.width,
-    required this.height,
-    required this.color,
-    required this.radius,
-  });
-
-  final double width;
-  final double height;
-  final Color color;
-  final double radius;
 }

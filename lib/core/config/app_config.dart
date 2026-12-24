@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart';
 /// values via `--dart-define` flags. Do NOT add `.env` to `pubspec.yaml` assets
 /// and do NOT commit it to version control.
 abstract class AppConfig {
-  static const String appName = 'Quraaa';
+  static const String appName = 'Katateeb';
   static const String checkoutCallbackScheme = 'quraaa';
   static const String checkoutCallbackHost = 'checkout';
 
@@ -37,7 +37,7 @@ abstract class AppConfig {
     return defaultHost;
   }
 
-  /// The deployed Quraaa API (github.com/AbdulrahmanAlkhawwam/quraaa-api).
+  /// The deployed API (github.com/AbdulrahmanAlkhawwam/katateeb-api).
   static const String defaultHost = 'https://quraaa-api.vercel.app';
 
   /// API path segment appended after the host.

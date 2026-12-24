@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/constants/storage_keys.dart';
+import '../../../../core/di/injection_container.dart';
+import '../../../../core/services/storage_service.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/localization/localization_constants.dart';
 import '../../../../core/localization/supported_locales.dart';
@@ -100,6 +103,12 @@ class _SettingsViewState extends State<SettingsView> {
       }
       if (section.id == 'account_type') {
         context.push(AppRoutes.settingsAccountType);
+        return;
+      }
+      if (section.id == 'my_badges' ||
+          section.id == 'recent_badges' ||
+          section.id == 'achievement_levels') {
+        context.pushTo(AppRoutes.settingsBadges);
         return;
       }
       if (section.id == 'change_password') {
@@ -222,12 +231,12 @@ class _SettingsViewState extends State<SettingsView> {
           options: state.appearanceOptions,
           onSelected: (AppearanceOption option) {
             context.read<SettingsBloc>().add(
-                  SettingsAppearanceSelected(option.id),
-                );
+              SettingsAppearanceSelected(option.id),
+            );
             unawaited(
               context.read<AppThemeCubit>().setThemeMode(
-                    _themeModeFor(option.mode),
-                  ),
+                _themeModeFor(option.mode),
+              ),
             );
           },
         );
@@ -252,9 +261,8 @@ class _SettingsViewState extends State<SettingsView> {
           settings: state.notificationSettings,
           onToggle: (setting) {
             context.read<SettingsBloc>().add(
-                  SettingsNotificationToggled(
-                      id: setting.id, value: setting.value),
-                );
+              SettingsNotificationToggled(id: setting.id, value: setting.value),
+            );
           },
         );
       },
@@ -278,8 +286,8 @@ class _SettingsViewState extends State<SettingsView> {
           options: state.languageOptions,
           onSelected: (LanguageOption option) {
             context.read<SettingsBloc>().add(
-                  SettingsLanguageSelected(option.id),
-                );
+              SettingsLanguageSelected(option.id),
+            );
             unawaited(_setLocale(context, option.languageCode));
           },
         );
@@ -301,6 +309,12 @@ class _SettingsViewState extends State<SettingsView> {
       return;
     }
 
+    // Saved first: screens reload on the locale change and read this value.
+    await sl<StorageService>().setString(
+      StorageKeys.userLanguage,
+      languageCode,
+    );
+    if (!context.mounted) return;
     await context.setLocale(locale);
   }
 
@@ -363,8 +377,8 @@ class _SettingsViewState extends State<SettingsView> {
           );
           if (generalSettingsTab != state.activeTab) {
             context.read<SettingsBloc>().add(
-                  SettingsTabChanged(generalSettingsTab),
-                );
+              SettingsTabChanged(generalSettingsTab),
+            );
           }
         }
       },
@@ -391,21 +405,20 @@ class _SettingsViewState extends State<SettingsView> {
           return const Scaffold(body: SizedBox.shrink());
         }
 
-        final double searchOpacity = ((state.scrollOffset - 100) / 80).clamp(
-          0,
-          1,
-        );
+        const double searchOpacity = 1;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
-            statusBarColor: palette.header,
-            statusBarIconBrightness:
-                palette.isDark ? Brightness.light : Brightness.dark,
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: palette.isDark
+                ? Brightness.light
+                : Brightness.dark,
             systemNavigationBarColor: Colors.transparent,
             systemNavigationBarDividerColor: Colors.transparent,
             systemNavigationBarContrastEnforced: false,
-            systemNavigationBarIconBrightness:
-                palette.isDark ? Brightness.light : Brightness.dark,
+            systemNavigationBarIconBrightness: palette.isDark
+                ? Brightness.light
+                : Brightness.dark,
           ),
           child: Scaffold(
             backgroundColor: palette.background,
@@ -413,8 +426,8 @@ class _SettingsViewState extends State<SettingsView> {
               onNotification: (ScrollNotification notification) {
                 if (notification is ScrollUpdateNotification) {
                   context.read<SettingsBloc>().add(
-                        SettingsScrolled(notification.metrics.pixels),
-                      );
+                    SettingsScrolled(notification.metrics.pixels),
+                  );
                 }
                 return false;
               },
@@ -423,7 +436,10 @@ class _SettingsViewState extends State<SettingsView> {
                 slivers: <Widget>[
                   SliverPersistentHeader(
                     pinned: true,
-                    delegate: SettingsHeader(activeTab: state.activeTab),
+                    delegate: SettingsHeader(
+                      activeTab: state.activeTab,
+                      topPadding: MediaQuery.paddingOf(context).top,
+                    ),
                   ),
                   SliverToBoxAdapter(
                     child: ClipRect(
@@ -464,8 +480,8 @@ class _SettingsViewState extends State<SettingsView> {
                           return;
                         }
                         context.read<SettingsBloc>().add(
-                              SettingsTabChanged(tab),
-                            );
+                          SettingsTabChanged(tab),
+                        );
                       },
                     ),
                   ),
@@ -481,8 +497,8 @@ class _SettingsViewState extends State<SettingsView> {
                         return;
                       }
                       context.read<SettingsBloc>().add(
-                            const SettingsLogoutRequested(),
-                          );
+                        const SettingsLogoutRequested(),
+                      );
                     },
                   ),
                 ],
@@ -575,9 +591,7 @@ class _SettingsSearchResultsDropdown extends StatelessWidget {
                                 result.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
+                                style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
                                       color: palette.text,
                                       fontWeight: FontWeight.w600,
@@ -588,9 +602,7 @@ class _SettingsSearchResultsDropdown extends StatelessWidget {
                                 result.tabLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelMedium
+                                style: Theme.of(context).textTheme.labelMedium
                                     ?.copyWith(
                                       color: palette.inactiveIcon,
                                       fontWeight: FontWeight.w600,

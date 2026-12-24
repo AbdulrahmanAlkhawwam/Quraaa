@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/localization/localization_constants.dart';
 import '../../../../core/shared.dart';
@@ -20,117 +21,130 @@ class AssistantComposer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color accent = context.isDark
+        ? AppColors.primary300
+        : AppColors.primary600;
     return Container(
-      constraints: BoxConstraints(minHeight: 100 * scale),
       padding: EdgeInsetsDirectional.fromSTEB(
-        16 * scale,
-        12 * scale,
-        16 * scale,
-        10 * scale,
+        6 * scale,
+        6 * scale,
+        6 * scale,
+        6 * scale,
       ),
       decoration: BoxDecoration(
-        color: AppColors.primary50,
-        borderRadius: BorderRadius.circular(16 * scale),
+        color: context.appCard,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: context.appBorder),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.libraryGreen.withValues(
+              alpha: context.isDark ? 0 : 0.08,
+            ),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
-          GestureDetector(
-            onTap: () => onSubmit(controller.text),
-            child: Container(
-              width: 36 * scale,
-              height: 36 * scale,
-              decoration: const BoxDecoration(
-                color: AppColors.primary600,
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Icon(
-                  Icons.send_rounded,
-                  color: AppColors.card,
-                  size: 19 * scale,
+          // Attach a book or library.
+          Tooltip(
+            message: LocalizationConstants.assistantComposerAddBookKey.tr(),
+            child: InkWell(
+              onTap: onPickBooks,
+              customBorder: const CircleBorder(),
+              child: Container(
+                width: 44 * scale,
+                height: 44 * scale,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: context.appSubtleSurface,
+                  shape: BoxShape.circle,
+                ),
+                child: HugeIcon(
+                  icon: HugeIcons.strokeRoundedBookPlus,
+                  color: accent,
+                  size: 22 * scale,
                 ),
               ),
             ),
           ),
           SizedBox(width: 10 * scale),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                TextField(
-                  controller: controller,
-                    textAlign: TextAlign.end,
-                  minLines: 1,
-                  maxLines: 2,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: onSubmit,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: context.appTextPrimary,
-                    fontSize: 14 * scale,
-                    height: 1.2,
-                  ),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    hintText: 'اكتب “/” لربط مكتبة ما ....',
-                    hintStyle: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.primary900.withValues(alpha: 0.4),
-                      fontSize: 14 * scale,
-                      height: 1.2,
-                    ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                  ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 12 * scale),
+              child: TextField(
+                controller: controller,
+                minLines: 1,
+                maxLines: 4,
+                textInputAction: TextInputAction.send,
+                onSubmitted: onSubmit,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: context.appTextPrimary,
+                  fontSize: 15 * scale,
+                  height: 1.35,
                 ),
-                SizedBox(height: 10 * scale),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: InkWell(
-                    onTap: onPickBooks,
-                    borderRadius: BorderRadius.circular(20 * scale),
-                    child: Container(
-                      constraints: BoxConstraints(maxWidth: 170 * scale),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12 * scale,
-                        vertical: 6 * scale,
-                      ),
-                      decoration: BoxDecoration(
-                      color: AppColors.card,
-                        borderRadius: BorderRadius.circular(20 * scale),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            Icons.bookmark_add_outlined,
-                            color: AppColors.primary300,
-                            size: 18 * scale,
-                          ),
-                          SizedBox(width: 6 * scale),
-                          Flexible(
-                            child: Text(
-                              LocalizationConstants.assistantComposerAddBookKey.tr(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.primary300,
-                                fontSize: 13 * scale,
-                                height: 1.1,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  filled: false,
+                  hintText: 'assistant.composer.hint'.tr(),
+                  hintStyle: AppTextStyles.bodyMedium.copyWith(
+                    color: context.appTextTertiary,
+                    fontSize: 15 * scale,
+                    height: 1.35,
                   ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
                 ),
-              ],
+              ),
             ),
+          ),
+          SizedBox(width: 8 * scale),
+          // Send lights up once there is something to send.
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (BuildContext context, TextEditingValue value, _) {
+              final bool ready = value.text.trim().isNotEmpty;
+              return AnimatedScale(
+                scale: ready ? 1 : 0.9,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutBack,
+                child: GestureDetector(
+                  onTap: ready ? () => onSubmit(controller.text) : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: 44 * scale,
+                    height: 44 * scale,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: ready
+                          ? (context.isDark
+                                ? AppColors.leafGreen
+                                : AppColors.libraryGreen)
+                          : context.appSubtleSurface,
+                    ),
+                    child: Center(
+                      child: HugeIcon(
+                        icon: context.isRTL
+                            ? HugeIcons.strokeRoundedArrowLeft02
+                            : HugeIcons.strokeRoundedArrowRight02,
+                        color: ready
+                            ? (context.isDark
+                                  ? AppColors.libraryGreen
+                                  : Colors.white)
+                            : context.appTextTertiary,
+                        size: 20 * scale,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

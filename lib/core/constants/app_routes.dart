@@ -4,6 +4,7 @@ abstract class AppRoutes {
   static const String profile = '/profile';
   static const String stores = '/stores';
   static const String libraries = '/libraries';
+  static const String authors = '/authors';
   static const String libraryDetails = '/libraries/:libraryId';
   static const String authorDetails = '/authors/:authorId';
   static const String bookDetails = '/books/:bookId';
@@ -44,6 +45,7 @@ abstract class AppRoutes {
   static const String settingsLocations = '/settings/locations';
   static const String settingsPersonalFiles = '/settings/personal-files';
   static const String settingsChangePassword = '/settings/change-password';
+  static const String settingsBadges = '/settings/badges';
   static const String subscriptionAccountType = '/subscription/account-type';
   static const String notificationPermission = '/notification-permission';
   static const String locationPermission = '/location-permission';

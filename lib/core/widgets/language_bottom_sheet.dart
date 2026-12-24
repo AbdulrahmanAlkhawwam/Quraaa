@@ -37,10 +37,12 @@ class LanguageBottomSheet {
       return;
     }
 
-    await context.setLocale(selected);
+    // Saved first: screens reload on the locale change and read this value.
     await sl<StorageService>().setString(
       StorageKeys.userLanguage,
       selected.languageCode,
     );
+    if (!context.mounted) return;
+    await context.setLocale(selected);
   }
 }

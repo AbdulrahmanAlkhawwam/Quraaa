@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 import '../../domain/entities/appearance_option.dart';
 import 'settings_palette.dart';
 import 'settings_sheet_title_bar.dart';
@@ -103,7 +105,7 @@ class _AppearancePreview extends StatelessWidget {
     final Color lightLine = palette.isDark ? palette.sheet : Colors.white;
     final Color greenLine = palette.isDark
         ? palette.accent
-        : const Color(0xFF3F7F2D);
+        : AppColors.primary600;
 
     final List<Color> lines = switch (mode) {
       AppearanceMode.light => <Color>[

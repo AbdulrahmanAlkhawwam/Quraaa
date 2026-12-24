@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Quraaa"
+    "name": "Katateeb"
   },
   "home": {
     "greeting": "Hi, {name}",
@@ -10,7 +10,12 @@
     "books_empty": "No books are available yet.",
     "books_load_failed": "We couldn't load these books.",
     "note": "Note",
-    "search_hint": "History",
+    "search_hint": "Search books and authors",
+    "pick_of_day": "Pick of the day",
+    "read_now": "Read now",
+    "authors": "Authors",
+    "greeting_morning": "Good morning, {name}",
+    "greeting_evening": "Good evening, {name}",
     "order_status": {
       "order_number": "Order #{number}",
       "pending": "pending",
@@ -34,6 +39,7 @@
     "nav": {
       "home": "Home",
       "libraries": "Libraries",
+      "authors": "Authors",
       "user_books": "Books",
       "audio_book": "Audio Book",
       "ai": "AI",
@@ -46,7 +52,9 @@
     },
     "drawer": {
       "welcome": "Welcome",
-      "user": "Quraaa User",
+      "shortcuts": "Shortcuts",
+      "account": "Account",
+      "user": "Katateeb User",
       "profile": "Profile",
       "bookmarks": "Bookmarks",
       "library": "Library",
@@ -624,7 +632,7 @@
     },
     "theme": {
       "title": "Theme",
-      "subtitle": "Choose how Quraaa looks across the app",
+      "subtitle": "Choose how Katateeb looks across the app",
       "system": "System",
       "light": "Light",
       "dark": "Dark",
@@ -656,7 +664,7 @@
       "getNewBadge": "Get New Badge",
       "upgradeLevel": "Upgrade Level"
     },
-    "searchHint": "Search in setting !",
+    "searchHint": "Search settings",
     "profile": {
       "myPersonalInformation": "My Personal Information",
       "myLocations": "My Locations",
@@ -877,15 +885,15 @@
   "terms_privacy": {
     "title": "Terms & Conditions",
     "last_updated": "Last Updated: June 20, 2026",
-    "welcome": "Welcome to Quraaa. By creating an account, accessing, or using our services, you agree to these Terms & Conditions. If you do not agree, please do not use Quraaa.",
+    "welcome": "Welcome to Katateeb. By creating an account, accessing, or using our services, you agree to these Terms & Conditions. If you do not agree, please do not use Katateeb.",
     "sections": {
       "acceptance": {
         "title": "Acceptance of Terms",
-        "desc": "By using Quraaa, you confirm that you have read, understood, and agree to be bound by these Terms & Conditions and our Privacy Policy."
+        "desc": "By using Katateeb, you confirm that you have read, understood, and agree to be bound by these Terms & Conditions and our Privacy Policy."
       },
       "eligibility": {
         "title": "Eligibility",
-        "desc": "You must be at least the minimum legal age required in your country to use Quraaa or have permission from a parent or legal guardian."
+        "desc": "You must be at least the minimum legal age required in your country to use Katateeb or have permission from a parent or legal guardian."
       },
       "user_account": {
         "title": "User Account",
@@ -893,23 +901,23 @@
       },
       "use_of_platform": {
         "title": "Use of the Platform",
-        "desc": "You agree to use Quraaa only for lawful purposes. You must not: Violate any applicable laws or regulations. Share copyrighted content without permission. Upload malicious software or harmful content. Attempt to access systems or data without authorization. Harass, threaten, or abuse other users. Use automated tools to collect data without permission."
+        "desc": "You agree to use Katateeb only for lawful purposes. You must not: Violate any applicable laws or regulations. Share copyrighted content without permission. Upload malicious software or harmful content. Attempt to access systems or data without authorization. Harass, threaten, or abuse other users. Use automated tools to collect data without permission."
       },
       "digital_content": {
         "title": "Digital Content",
-        "desc": "Books, audiobooks, summaries, and other digital content available on Quraaa are protected by copyright and intellectual property laws. Unless explicitly permitted, you may not: Copy, Redistribute, Resell, Modify, Publish, or Share purchased digital content. Your purchases grant you a personal, non-transferable license to access the content."
+        "desc": "Books, audiobooks, summaries, and other digital content available on Katateeb are protected by copyright and intellectual property laws. Unless explicitly permitted, you may not: Copy, Redistribute, Resell, Modify, Publish, or Share purchased digital content. Your purchases grant you a personal, non-transferable license to access the content."
       },
       "marketplace": {
         "title": "Marketplace",
-        "desc": "Users may buy or sell eligible books through Quraaa. Sellers are responsible for: Accurate product descriptions. Legal ownership of listed items. Shipping physical books when applicable. Quraaa may remove listings that violate these Terms."
+        "desc": "Users may buy or sell eligible books through Katateeb. Sellers are responsible for: Accurate product descriptions. Legal ownership of listed items. Shipping physical books when applicable. Katateeb may remove listings that violate these Terms."
       },
       "author_content": {
         "title": "Author Content",
-        "desc": "Authors retain ownership of the content they publish. By publishing on Quraaa, you grant us a non-exclusive license to host, display, distribute, and promote your content through the platform. Authors are responsible for ensuring they own all rights to the content they upload."
+        "desc": "Authors retain ownership of the content they publish. By publishing on Katateeb, you grant us a non-exclusive license to host, display, distribute, and promote your content through the platform. Authors are responsible for ensuring they own all rights to the content they upload."
       },
       "ai_features": {
         "title": "AI Features",
-        "desc": "Quraaa may provide AI-powered services including: Book summaries, Reading assistance, Recommendations, Translation support. AI-generated content is provided for informational purposes only and may not always be accurate or complete."
+        "desc": "Katateeb may provide AI-powered services including: Book summaries, Reading assistance, Recommendations, Translation support. AI-generated content is provided for informational purposes only and may not always be accurate or complete."
       },
       "community_guidelines": {
         "title": "Community Guidelines",
@@ -929,11 +937,11 @@
       },
       "privacy": {
         "title": "Privacy",
-        "desc": "Your use of Quraaa is also governed by our Privacy Policy, which explains how we collect, use, and protect your personal information."
+        "desc": "Your use of Katateeb is also governed by our Privacy Policy, which explains how we collect, use, and protect your personal information."
       },
       "intellectual_property": {
         "title": "Intellectual Property",
-        "desc": "All platform branding, logos, designs, software, and services are owned by Quraaa or its licensors and are protected by applicable intellectual property laws."
+        "desc": "All platform branding, logos, designs, software, and services are owned by Katateeb or its licensors and are protected by applicable intellectual property laws."
       },
       "service_availability": {
         "title": "Service Availability",
@@ -945,11 +953,11 @@
       },
       "limitation_of_liability": {
         "title": "Limitation of Liability",
-        "desc": "To the maximum extent permitted by law, Quraaa shall not be liable for indirect, incidental, or consequential damages resulting from the use of the platform."
+        "desc": "To the maximum extent permitted by law, Katateeb shall not be liable for indirect, incidental, or consequential damages resulting from the use of the platform."
       },
       "changes_to_terms": {
         "title": "Changes to These Terms",
-        "desc": "We may update these Terms & Conditions from time to time. Significant changes will be communicated through the application or other appropriate channels. Continued use of Quraaa after updates constitutes acceptance of the revised Terms."
+        "desc": "We may update these Terms & Conditions from time to time. Significant changes will be communicated through the application or other appropriate channels. Continued use of Katateeb after updates constitutes acceptance of the revised Terms."
       },
       "contact_us": {
         "title": "Contact Us",
@@ -1060,6 +1068,10 @@
     "trending": "Trending",
     "recent": "Recent",
     "clear": "Clear",
+    "all": "All",
+    "no_results": "Nothing found",
+    "no_results_hint": "Try another word, or a writer's name",
+    "explore": "Explore by topic",
     "browse_categories": {
       "title": "Browse Categories",
       "description": "Discover books by exploring different categories and genres."
@@ -1169,6 +1181,9 @@
   },
   "assistant": {
     "greeting": "Hi, {name}",
+    "empty_title": "Ask your books",
+    "empty_subtitle": "Add a book, then ask about its ideas, author or chapters.",
+    "thinking": "Reading through your books",
     "composer": {
       "hint": "Type \"/\" to attach a book or library...",
       "add_book": "Add book or library"
@@ -1185,5 +1200,42 @@
       "summarize": "Summarize this book",
       "main_titles": "Main headings"
     }
+  },
+  "authors_tab": {
+    "title": "Authors",
+    "subtitle": "{count} writers in the catalogue",
+    "books": "{count} books",
+    "one_book": "1 book",
+    "search": "Search authors",
+    "empty": "No authors match your search"
+  },
+  "libraries_tab": {
+    "subtitle": "Bookshops and libraries to explore",
+    "search": "Search books, authors and libraries",
+    "visit": "Visit"
+  },
+  "badges_screen": {
+    "title": "My Badges",
+    "subtitle": "{count} of {total} earned",
+    "earned": "Earned",
+    "locked": "Locked",
+    "first_book": "First book",
+    "first_book_d": "You finished your first book",
+    "listener": "Good listener",
+    "listener_d": "Listened to an audiobook to the end",
+    "streak": "7-day streak",
+    "streak_d": "Read every day for a week",
+    "explorer": "Explorer",
+    "explorer_d": "Visited three libraries",
+    "night_owl": "Night owl",
+    "night_owl_d": "Read after midnight",
+    "scholar": "Scholar",
+    "scholar_d": "Finish ten books"
+  },
+  "book_preview": {
+    "see_all": "See all",
+    "pages": "{count} pages",
+    "page_of": "Page {n} of {total}",
+    "zoom_hint": "Double tap to zoom"
   }
 }

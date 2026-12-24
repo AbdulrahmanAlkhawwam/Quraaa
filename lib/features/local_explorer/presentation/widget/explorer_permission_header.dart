@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 class ExplorerPermissionHeader extends StatelessWidget {
   const ExplorerPermissionHeader({super.key});
 
@@ -11,9 +13,9 @@ class ExplorerPermissionHeader extends StatelessWidget {
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
           colors: <Color>[
-            Color(0xFF133D1E),
-            Color(0xFF102B17),
-            Color(0xFF07180E),
+            AppColors.primary800,
+            AppColors.primary900,
+            AppColors.libraryGreen,
           ],
         ),
       ),

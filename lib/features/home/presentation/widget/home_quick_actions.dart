@@ -12,22 +12,11 @@ class HomeQuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
-      child: Column(
-        children: <Widget>[
-          _HomeQuickActionTile(
-            title: 'home.actions.browse_files'.tr(),
-            icon: HugeIcons.strokeRoundedFolderOpen,
-            accentColor: AppColors.primary600,
-            onTap: () => context.pushTo(AppRoutes.explorer),
-          ),
-          const SizedBox(height: AppSpacing.spacing10),
-          _HomeQuickActionTile(
-            title: 'home.actions.ask_assistant'.tr(),
-            icon: HugeIcons.strokeRoundedSparkles,
-            accentColor: AppColors.warning500,
-            onTap: () => context.pushTo(AppRoutes.bookAssistant),
-          ),
-        ],
+      child: _HomeQuickActionTile(
+        title: 'home.actions.browse_files'.tr(),
+        icon: HugeIcons.strokeRoundedFolderOpen,
+        accentColor: AppColors.primary600,
+        onTap: () => context.pushTo(AppRoutes.explorer),
       ),
     );
   }
@@ -48,65 +37,53 @@ class _HomeQuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BorderRadius borderRadius = BorderRadius.circular(AppRadius.radius8);
+    final BorderRadius borderRadius = BorderRadius.circular(20);
     final Color foreground = context.isDark
-        ? AppColors.primary50
+        ? AppColors.textPrimaryDark
         : AppColors.libraryGreen;
-    final Color borderColor = context.isDark
-        ? accentColor.withValues(alpha: 0.30)
-        : accentColor.withValues(alpha: 0.16);
-    final Color iconBackground = context.isDark
-        ? accentColor.withValues(alpha: 0.18)
-        : accentColor.withValues(alpha: 0.12);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: borderRadius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 68),
+    return AppPressable(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: borderRadius,
           child: Ink(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.spacing14,
-              AppSpacing.spacing12,
-              AppSpacing.spacing12,
-              AppSpacing.spacing12,
+            height: 72,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.spacing14,
             ),
             decoration: BoxDecoration(
               color: context.appCard,
               borderRadius: borderRadius,
-              border: Border.all(color: borderColor),
+              border: Border.all(color: context.appBorder),
             ),
             child: Row(
               children: <Widget>[
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: iconBackground,
-                    borderRadius: BorderRadius.circular(AppRadius.radius8),
+                    color: accentColor.withValues(
+                      alpha: context.isDark ? 0.22 : 0.12,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: HugeIcon(
-                    icon: icon,
-                    color: accentColor,
-                    size: 24,
-                  ),
+                  child: HugeIcon(icon: icon, color: accentColor, size: 22),
                 ),
                 const SizedBox(width: AppSpacing.spacing12),
                 Expanded(
                   child: Text(
                     title,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodyLarge.copyWith(
+                    style: AppTextStyles.bodyMedium.copyWith(
                       color: foreground,
                       fontWeight: FontWeight.w700,
-                      height: 1.2,
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.spacing8),
                 HugeIcon(
                   icon: context.isRTL
                       ? HugeIcons.strokeRoundedArrowLeft01

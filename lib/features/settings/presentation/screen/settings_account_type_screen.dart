@@ -77,7 +77,7 @@ class SettingsAccountTypeScreen extends StatelessWidget {
                 badgeGradient: const LinearGradient(
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
-                  colors: <Color>[Color(0xFF168068), Color(0xFF5A204F)],
+                  colors: <Color>[AppColors.primary600, AppColors.libraryGreen],
                 ),
                 badgeTextColor: Colors.white,
               ),*/

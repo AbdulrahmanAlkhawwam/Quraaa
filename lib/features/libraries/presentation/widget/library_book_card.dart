@@ -15,14 +15,19 @@ class LibraryDetailsBookCard extends StatelessWidget {
     return SizedBox(
       width: 140,
       child: GestureDetector(
+        // The whole card is the target, not just the painted cover and text.
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(
           children: <Widget>[
             SizedBox(
               width: 90,
               height: 140,
-              child: AppBookCover(
-                radius: AppRadius.radius8,
+              child: AppBook3D(
+                width: 90,
+                height: 140,
+                angle: -0.3,
+                coverUrl: book.coverImageUrl,
                 child: ColoredBox(
                   color: context.appSubtleSurface,
                   child: book.coverImageUrl.isNotEmpty

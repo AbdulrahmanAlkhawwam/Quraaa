@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/extensions/app_context.dart';
 
 import '../../../../core/localization/localization_constants.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import 'explorer_permission_button.dart';
 import 'explorer_permission_header.dart';

@@ -166,7 +166,7 @@ class _ProfileBanner extends StatelessWidget {
     return Container(
       height: 244,
       decoration: BoxDecoration(
-        color: const Color(0xFF78D8E9),
+        color: AppColors.avatarDefaultBackground,
         borderRadius: BorderRadius.circular(18),
       ),
       clipBehavior: Clip.antiAlias,

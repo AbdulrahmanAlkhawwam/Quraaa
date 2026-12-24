@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 class ExplorerPermissionProgressBar extends StatelessWidget {
   const ExplorerPermissionProgressBar({super.key});
 
   static const double _height = 3;
   static const double _progress = 0.225;
-  static const Color _activeColor = Color(0xFF69C052);
-  static const Color _trackColor = Color(0xFFEAF7E8);
+  static const Color _activeColor = AppColors.primary500;
+  static const Color _trackColor = AppColors.primary100;
 
   @override
   Widget build(BuildContext context) {

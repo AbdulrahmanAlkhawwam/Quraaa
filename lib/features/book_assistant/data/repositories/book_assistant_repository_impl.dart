@@ -40,7 +40,7 @@ class BookAssistantRepositoryImpl extends BookAssistantRepository {
     AssistantBook(
       id: 'book-2',
       title: 'The Reading Path',
-      author: 'Quraaa Library',
+      author: 'Katateeb Library',
       coverUrl:
           'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=220&q=80',
     ),
