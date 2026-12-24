@@ -291,7 +291,7 @@ class _SellBookScreenState extends State<SellBookScreen> {
             IconButton(
               onPressed: Navigator.of(context).maybePop,
               icon: Icon(
-                context.isRTL ? Icons.arrow_forward : Icons.arrow_back,
+                Icons.arrow_back,
                 color: context.appTextPrimary,
               ),
             ),

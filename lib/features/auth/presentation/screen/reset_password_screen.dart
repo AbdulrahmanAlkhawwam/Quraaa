@@ -174,9 +174,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         onPressed: () =>
                             context.goTo(AppRoutes.forgotPassword),
                         icon: Icon(
-                          context.isRTL
-                              ? Icons.arrow_forward_ios
-                              : Icons.arrow_back_ios,
+                          Icons.arrow_back_ios,
                           color: context.isDark
                               ? AppColors.primary300
                               : AppColors.libraryGreen,

@@ -127,7 +127,7 @@ class _StatusScaffold extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
           onPressed: context.pop,
-          icon: Icon(context.isRTL ? Icons.arrow_forward : Icons.arrow_back),
+          icon: Icon(Icons.arrow_back),
         ),
         title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),

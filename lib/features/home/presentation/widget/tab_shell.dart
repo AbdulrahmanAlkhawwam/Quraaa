@@ -48,6 +48,10 @@ class TabShell extends StatelessWidget {
       extendBody: true,
       backgroundColor: context.appBackground,
       drawer: HomeDrawer(isGuest: guest),
+      // Android 16 closes the app on back unless Flutter says it has something
+      // to close, and an open drawer doesn't say so by itself.
+      onDrawerChanged: (bool isOpen) =>
+          NavigationNotification(canHandlePop: isOpen).dispatch(context),
       bottomNavigationBar: HomeBottomNav(
         currentIndex: _index,
         isGuest: guest,

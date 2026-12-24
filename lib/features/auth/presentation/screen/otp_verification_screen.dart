@@ -148,9 +148,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 IconButton(
                   onPressed: _onNumberIsWrong,
                   icon: Icon(
-                    context.isRTL
-                        ? Icons.arrow_forward_ios
-                        : Icons.arrow_back_ios,
+                    Icons.arrow_back_ios,
                     color: AppColors.card,
                   ),
                 ),

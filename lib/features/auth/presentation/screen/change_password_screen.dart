@@ -133,9 +133,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         IconButton(
                           onPressed: () => Navigator.of(context).pop(),
                           icon: Icon(
-                            context.isRTL
-                                ? Icons.arrow_forward_ios
-                                : Icons.arrow_back_ios,
+                            Icons.arrow_back_ios,
                             color: context.isDark
                                 ? AppColors.primary300
                                 : AppColors.libraryGreen,
