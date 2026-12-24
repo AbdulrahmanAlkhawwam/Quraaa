@@ -57,9 +57,7 @@ class _PurchasedBooksView extends StatelessWidget {
                 ? IconButton(
                     onPressed: context.pop,
                     icon: Icon(
-                      context.isRTL
-                          ? Icons.arrow_forward_ios
-                          : Icons.arrow_back_ios,
+                      Icons.arrow_back_ios,
                     ),
                   )
                 : null,

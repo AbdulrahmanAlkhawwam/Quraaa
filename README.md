@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/images/branding/quraaa_icon.svg" width="112" alt="Katateeb icon: three stacked books">
-</p>
+![Katateeb: find your next book in Arabic or English](docs/github-card.png)
 
 <h1 align="center">Katateeb · كتاتيب</h1>
 

@@ -21,18 +21,13 @@ class BooksRepositoryImpl implements BooksRepository {
   }) async {
     try {
       final List<Book> books = await _loadCatalog(catalogFilter, query);
-      final String normalizedQuery = query.trim().toLowerCase();
 
+      // The server already matched the query, on more than this list holds
+      // (category, ISBN, publisher), so only the format is narrowed here.
       return Right(
-        books.where((Book book) {
-          final bool matchesQuery =
-              normalizedQuery.isEmpty ||
-              book.title.toLowerCase().contains(normalizedQuery) ||
-              book.subtitle.toLowerCase().contains(normalizedQuery) ||
-              book.author.toLowerCase().contains(normalizedQuery);
-          final bool matchesFormat = format == null || book.format == format;
-          return matchesQuery && matchesFormat;
-        }).toList(growable: false),
+        books
+            .where((Book book) => format == null || book.format == format)
+            .toList(growable: false),
       );
     } catch (error) {
       return Left(ErrorMapper.map(error));

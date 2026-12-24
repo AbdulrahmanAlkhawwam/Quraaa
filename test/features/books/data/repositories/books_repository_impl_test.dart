@@ -61,15 +61,22 @@ void main() {
     ).thenAnswer((_) async => <HomeCatalogBookModel>[arabic, english]);
   });
 
-  test('filters the catalog by free text', () async {
+  test('sends the query to the server and keeps every match', () async {
+    // e.g. a category name, which is in neither title nor author.
     final Either<Failure, List<Book>> result = await repository.getBooks(
-      query: 'grammar',
+      query: 'philosophy',
     );
 
     expect(
-      result.getOrElse((_) => fail('expected Right')).single.id,
-      'book-1',
+      result.getOrElse((_) => fail('expected Right')).map((Book b) => b.id),
+      <String>['book-1', 'book-2'],
     );
+    verify(
+      () => remote.fetchHomeCatalog(
+        filter: any(named: 'filter'),
+        query: 'philosophy',
+      ),
+    ).called(1);
   });
 
   test('filters the catalog by format', () async {
@@ -77,10 +84,7 @@ void main() {
       format: BookFormat.audio,
     );
 
-    expect(
-      result.getOrElse((_) => fail('expected Right')).single.id,
-      'book-2',
-    );
+    expect(result.getOrElse((_) => fail('expected Right')).single.id, 'book-2');
   });
 
   test('returns a failure instead of throwing', () async {

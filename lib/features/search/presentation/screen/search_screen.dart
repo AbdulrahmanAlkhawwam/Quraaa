@@ -14,6 +14,7 @@ import '../../../../core/localization/localization_constants.dart';
 import '../../../../core/shared.dart';
 import '../../../books/books.dart';
 import '../../../libraries/libraries.dart';
+import '../../../onboarding/onboarding.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.initialQuery});
@@ -32,6 +33,7 @@ class _SearchScreenState extends State<SearchScreen> {
   final AuthorsRepository _authorsRepository = sl<AuthorsRepository>();
   final LibrariesRepository _librariesRepository = sl<LibrariesRepository>();
   final List<String> _recent = <String>[];
+  List<Category> _topics = const <Category>[];
   Timer? _debounce;
   List<Book> _books = const <Book>[];
   List<AuthorSearchResult> _authors = const <AuthorSearchResult>[];
@@ -43,6 +45,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
+    _loadTopics();
     final String query = widget.initialQuery?.trim() ?? '';
     if (query.isNotEmpty) {
       _controller.text = query;
@@ -60,6 +63,27 @@ class _SearchScreenState extends State<SearchScreen> {
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  /// Only categories that have books in the app's language, so that no topic
+  /// leads to an empty page.
+  Future<void> _loadTopics() async {
+    if (!sl.isRegistered<LoadCategoriesUseCase>()) return;
+    final Future<Either<Failure, List<Book>>> booksFuture = _getBooks(
+      const GetBooksParams(),
+    );
+    final List<Category> categories = (await sl<LoadCategoriesUseCase>()())
+        .getOrElse((_) => const <Category>[]);
+    final Set<String> used = (await booksFuture)
+        .getOrElse((_) => const <Book>[])
+        .map((Book book) => book.categoryId)
+        .toSet();
+    if (!mounted) return;
+    setState(() {
+      _topics = categories
+          .where((Category category) => used.contains(category.id))
+          .toList();
+    });
   }
 
   void _changed(String value) {
@@ -281,39 +305,33 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
+  static const List<Color> _topicColors = <Color>[
+    Color(0xFFF28C5B),
+    Color(0xFF4B3F9E),
+    Color(0xFF14A098),
+    Color(0xFF0F9D58),
+    Color(0xFF3A6EA5),
+  ];
+
+  List<List<dynamic>> _topicIcon(String name) => switch (name) {
+    'History' => HugeIcons.strokeRoundedPyramid,
+    'Philosophy' => HugeIcons.strokeRoundedBrain02,
+    'Poetry' || 'Novels' => HugeIcons.strokeRoundedQuillWrite02,
+    'Mystery' => HugeIcons.strokeRoundedSearch01,
+    _ => HugeIcons.strokeRoundedBookOpen01,
+  };
+
   Widget _initialContent() {
-    final List<(String, List<List<dynamic>>, Color)> topics =
-        <(String, List<List<dynamic>>, Color)>[
-          (
-            LocalizationConstants.onboardingInterestHistoryKey,
-            HugeIcons.strokeRoundedPyramid,
-            const Color(0xFFF28C5B),
-          ),
-          (
-            LocalizationConstants.onboardingInterestLiteratureKey,
-            HugeIcons.strokeRoundedQuillWrite02,
-            const Color(0xFF4B3F9E),
-          ),
-          (
-            LocalizationConstants.searchPhilosophyKey,
-            HugeIcons.strokeRoundedBrain02,
-            const Color(0xFF14A098),
-          ),
-          (
-            LocalizationConstants.onboardingInterestScienceKey,
-            HugeIcons.strokeRoundedTestTube01,
-            const Color(0xFF0F9D58),
-          ),
-          (
-            LocalizationConstants.searchMathematicalKey,
-            HugeIcons.strokeRoundedCalculator,
-            const Color(0xFF3A6EA5),
-          ),
-          (
-            LocalizationConstants.homeNavAudioBookKey,
-            HugeIcons.strokeRoundedHeadphones,
-            const Color(0xFFC9A227),
-          ),
+    final bool arabic = context.locale.languageCode == 'ar';
+    final List<(String, List<List<dynamic>>, Color, VoidCallback)> topics =
+        <(String, List<List<dynamic>>, Color, VoidCallback)>[
+          for (int i = 0; i < _topics.length; i++)
+            (
+              arabic ? _topics[i].nameAr : _topics[i].nameEn,
+              _topicIcon(_topics[i].nameEn),
+              _topicColors[i % _topicColors.length],
+              () => _run(arabic ? _topics[i].nameAr : _topics[i].nameEn),
+            ),
         ];
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -350,7 +368,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const SizedBox(height: 26),
         ],
-        _Heading('search.explore'.tr()),
+        if (topics.isNotEmpty) _Heading('search.explore'.tr()),
         const SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 2,
@@ -364,10 +382,10 @@ class _SearchScreenState extends State<SearchScreen> {
               AppEntrance(
                 index: i,
                 child: _TopicTile(
-                  label: topics[i].$1.tr(),
+                  label: topics[i].$1,
                   icon: topics[i].$2,
                   color: topics[i].$3,
-                  onTap: () => _run(topics[i].$1.tr()),
+                  onTap: topics[i].$4,
                 ),
               ),
           ],

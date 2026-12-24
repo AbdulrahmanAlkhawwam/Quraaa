@@ -48,12 +48,27 @@ class HomeFeatureScreen extends StatelessWidget {
               foregroundColor: context.isDark
                   ? AppColors.primary300
                   : AppColors.libraryGreen,
-              leading: IconButton(
-                onPressed: () => context.back(),
-                icon: Icon(
-                  context.isRTL
-                      ? Icons.arrow_forward_rounded
-                      : Icons.arrow_back_rounded,
+              leading: Center(
+                child: Material(
+                  color: context.appSubtleSurface,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => context.back(),
+                    child: SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Center(
+                        child: HugeIcon(
+                          icon: context.isRTL
+                              ? HugeIcons.strokeRoundedArrowRight01
+                              : HugeIcons.strokeRoundedArrowLeft01,
+                          color: context.appTextPrimary,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
               title: Text(

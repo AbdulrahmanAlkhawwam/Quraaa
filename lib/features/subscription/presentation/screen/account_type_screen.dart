@@ -132,7 +132,9 @@ class _BackButton extends StatelessWidget {
           height: 48,
           child: Center(
             child: HugeIcon(
-              icon: HugeIcons.strokeRoundedArrowLeft01,
+              icon: context.isRTL
+                  ? HugeIcons.strokeRoundedArrowRight01
+                  : HugeIcons.strokeRoundedArrowLeft01,
               color: context.appTextPrimary,
               size: 22,
             ),
