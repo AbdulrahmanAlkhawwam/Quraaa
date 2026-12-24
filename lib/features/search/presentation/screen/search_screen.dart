@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart' show Either;
 import 'package:hugeicons/hugeicons.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/widgets/author_avatar.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/architecture/result.dart';
 import '../../../../core/di/injection_container.dart';
@@ -396,7 +397,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _authorTile(AuthorSearchResult author) {
     return _ResultRow(
-      leading: _Initial(name: author.name),
+      leading: AuthorAvatar(photoUrl: author.photoUrl, size: 52),
       title: author.name,
       subtitle: '${author.totalBooksCount} ${'search.books'.tr()}',
       onTap: () => context.pushTo(AppRoutes.authorDetailsPath(author.id)),
@@ -842,38 +843,6 @@ class _BookResult extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: context.appTextTertiary),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Initial extends StatelessWidget {
-  const _Initial({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final String n = name.trim();
-    return Container(
-      width: 52,
-      height: 52,
-      decoration: BoxDecoration(
-        color: AppColors.primary600.withValues(
-          alpha: context.isDark ? 0.22 : 0.12,
-        ),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Text(
-          n.isEmpty ? '?' : n.characters.first,
-          style: TextStyle(
-            fontFamily: 'Thmanyah Serif Display',
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: context.isDark ? AppColors.primary300 : AppColors.primary700,
-          ),
         ),
       ),
     );

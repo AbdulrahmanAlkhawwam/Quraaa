@@ -14,6 +14,7 @@ class HomeBookModel {
     required this.ratingCount,
     required this.averageRating,
     required this.activeListingCount,
+    this.authorPhotoUrl = '',
   });
 
   final String listingId;
@@ -28,6 +29,7 @@ class HomeBookModel {
   final String ratingCount;
   final String averageRating;
   final String activeListingCount;
+  final String authorPhotoUrl;
 
   factory HomeBookModel.fromJson(Map<String, dynamic> json) {
     return HomeBookModel(
@@ -43,6 +45,7 @@ class HomeBookModel {
       ratingCount: _asString(json['ratingCount']),
       averageRating: _asString(json['averageRating']),
       activeListingCount: _asString(json['activeListingCount']),
+      authorPhotoUrl: _asString(json['authorPhotoUrl']),
     );
   }
 
@@ -60,6 +63,7 @@ class HomeBookModel {
       ratingCount: ratingCount,
       averageRating: averageRating,
       activeListingCount: activeListingCount,
+      authorPhotoUrl: authorPhotoUrl,
     );
   }
 

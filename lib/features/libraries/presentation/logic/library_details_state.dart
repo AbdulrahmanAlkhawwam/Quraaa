@@ -46,7 +46,7 @@ class LibraryDetailsState extends Equatable {
         book.author,
         () => LibraryAuthorViewModel(
           name: book.author,
-          imageUrl: book.coverImageUrl,
+          imageUrl: book.authorPhotoUrl,
           subtitle: book.language,
         ),
       );

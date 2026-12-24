@@ -18,6 +18,7 @@ class LibraryBookEntity extends Equatable {
     required this.categoryId,
     required this.categoryNameAr,
     required this.categoryNameEn,
+    this.authorPhotoUrl = '',
     this.publisher = '',
     this.version = '',
     this.format = '',
@@ -39,6 +40,7 @@ class LibraryBookEntity extends Equatable {
   final String categoryId;
   final String categoryNameAr;
   final String categoryNameEn;
+  final String authorPhotoUrl;
   final String publisher;
   final String version;
   final String format;
@@ -61,6 +63,7 @@ class LibraryBookEntity extends Equatable {
         categoryId,
         categoryNameAr,
         categoryNameEn,
+        authorPhotoUrl,
         publisher,
         version,
         format,

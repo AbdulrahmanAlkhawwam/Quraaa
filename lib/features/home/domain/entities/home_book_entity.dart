@@ -15,6 +15,7 @@ class HomeBookEntity extends Equatable {
     required this.ratingCount,
     required this.averageRating,
     required this.activeListingCount,
+    this.authorPhotoUrl = '',
   });
 
   final String listingId;
@@ -32,6 +33,7 @@ class HomeBookEntity extends Equatable {
   final String ratingCount;
   final String averageRating;
   final String activeListingCount;
+  final String authorPhotoUrl;
 
   @override
   List<Object?> get props => <Object?>[
@@ -47,5 +49,6 @@ class HomeBookEntity extends Equatable {
         ratingCount,
         averageRating,
         activeListingCount,
+        authorPhotoUrl,
       ];
 }

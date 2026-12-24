@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/widgets/author_avatar.dart';
 import '../../../../core/architecture/result.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/di/injection_container.dart';
@@ -253,34 +254,9 @@ class _AuthorCard extends StatelessWidget {
 
   final AuthorSearchResult author;
 
-  /// Soft tones for the round initial, picked from the name so an author
-  /// always gets the same one.
-  static const List<List<Color>> _tones = <List<Color>>[
-    <Color>[Color(0xFFE6F4EC), Color(0xFF0B8048)],
-    <Color>[Color(0xFFFDEBDF), Color(0xFFB4541F)],
-    <Color>[Color(0xFFE3F3F1), Color(0xFF0E7C74)],
-    <Color>[Color(0xFFEAE7F7), Color(0xFF4B3F9E)],
-    <Color>[Color(0xFFFBEFD5), Color(0xFF94650C)],
-  ];
-
-  static String _initialOf(String name) {
-    const Set<String> skip = <String>{'ابن', 'بن', 'أبو', 'ابو', 'أم', 'عبد'};
-    final List<String> words = name.trim().split(RegExp(r'\s+'));
-    String word = words.firstWhere(
-      (String w) => !skip.contains(w),
-      orElse: () => words.isEmpty ? '' : words.first,
-    );
-    if (word.startsWith('ال') && word.length > 2) word = word.substring(2);
-    return word.isEmpty ? '?' : word.characters.first.toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool dark = context.isDark;
-    final List<Color> tone =
-        _tones[author.name.codeUnits.fold<int>(0, (int a, int b) => a + b) %
-            _tones.length];
-    final String photo = author.photoUrl?.trim() ?? '';
     final int count = author.totalBooksCount;
 
     return AppPressable(
@@ -298,35 +274,7 @@ class _AuthorCard extends StatelessWidget {
             ),
             child: Column(
               children: <Widget>[
-                Container(
-                  width: 68,
-                  height: 68,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: dark ? tone[1].withValues(alpha: 0.22) : tone[0],
-                  ),
-                  child: photo.isNotEmpty
-                      ? AppImage(
-                          photo,
-                          width: 68,
-                          height: 68,
-                          fit: BoxFit.cover,
-                        )
-                      : Center(
-                          child: Text(
-                            _initialOf(author.name),
-                            style: TextStyle(
-                              fontFamily: 'Thmanyah Serif Display',
-                              fontSize: 30,
-                              fontWeight: FontWeight.w700,
-                              color: dark
-                                  ? Color.lerp(tone[1], Colors.white, 0.45)
-                                  : tone[1],
-                            ),
-                          ),
-                        ),
-                ),
+                AuthorAvatar(photoUrl: author.photoUrl, size: 68),
                 const SizedBox(height: 10),
                 Text(
                   author.name,

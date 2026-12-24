@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/widgets/author_avatar.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/localization/localization_constants.dart';
 import '../../../../core/shared.dart';
@@ -149,24 +150,9 @@ class _AuthorIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String imageUrl = author.photoUrl?.trim() ?? '';
     return Row(
       children: <Widget>[
-        ClipOval(
-          child: SizedBox(
-            width: 76,
-            height: 76,
-            child: imageUrl.isEmpty
-                ? _placeholder(context)
-                : AppImage(
-                    imageUrl,
-                    width: 76,
-                    height: 76,
-                    fit: BoxFit.cover,
-                    errorWidget: _placeholder(context),
-                  ),
-          ),
-        ),
+        AuthorAvatar(photoUrl: author.photoUrl, size: 76),
         const SizedBox(width: AppSpacing.spacing12),
         Expanded(
           child: Text(
@@ -183,15 +169,6 @@ class _AuthorIdentity extends StatelessWidget {
       ],
     );
   }
-
-  Widget _placeholder(BuildContext context) => ColoredBox(
-        color: context.appSubtleSurface,
-        child: Icon(
-          Icons.person_outline,
-          size: 40,
-          color: context.isDark ? AppColors.primary300 : AppColors.primary600,
-        ),
-      );
 }
 
 class _AuthorWorks extends StatelessWidget {

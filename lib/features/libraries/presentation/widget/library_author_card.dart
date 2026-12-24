@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/shared.dart';
+import '../../../../core/widgets/author_avatar.dart';
 import '../logic/library_details_state.dart';
 
 /// An author as a round portrait with the name underneath.
@@ -20,28 +21,7 @@ class LibraryAuthorCard extends StatelessWidget {
           width: 84,
           child: Column(
             children: <Widget>[
-              Container(
-                width: 72,
-                height: 72,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: dark ? AppColors.surfaceDark : AppColors.primary50,
-                  border: Border.all(
-                    color: dark ? AppColors.outlineDark : AppColors.primary100,
-                    width: 2,
-                  ),
-                ),
-                child: author.imageUrl.isNotEmpty
-                    ? AppImage(
-                        author.imageUrl,
-                        width: 72,
-                        height: 72,
-                        fit: BoxFit.cover,
-                        errorWidget: _initial(context),
-                      )
-                    : _initial(context),
-              ),
+              AuthorAvatar(photoUrl: author.imageUrl, size: 72),
               const SizedBox(height: 8),
               Text(
                 author.name,
@@ -58,21 +38,6 @@ class LibraryAuthorCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _initial(BuildContext context) {
-    final String name = author.name.trim();
-    return Center(
-      child: Text(
-        name.isEmpty ? '?' : name.characters.first,
-        style: TextStyle(
-          fontFamily: 'Thmanyah Serif Display',
-          fontSize: 28,
-          fontWeight: FontWeight.w700,
-          color: context.isDark ? AppColors.primary300 : AppColors.primary700,
         ),
       ),
     );

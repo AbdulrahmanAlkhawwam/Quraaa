@@ -17,6 +17,7 @@ class LibraryBookModel {
     required this.categoryId,
     required this.categoryNameAr,
     required this.categoryNameEn,
+    this.authorPhotoUrl = '',
     this.publisher = '',
     this.version = '',
     this.format = '',
@@ -38,6 +39,7 @@ class LibraryBookModel {
   final String categoryId;
   final String categoryNameAr;
   final String categoryNameEn;
+  final String authorPhotoUrl;
   final String publisher;
   final String version;
   final String format;
@@ -67,6 +69,9 @@ class LibraryBookModel {
             bookJson['writer'] ??
             json['author'] ??
             json['writer'],
+      ),
+      authorPhotoUrl: _text(
+        bookJson['authorPhotoUrl'] ?? json['authorPhotoUrl'],
       ),
       description: _text(bookJson['description'] ?? json['description']),
       coverImageUrl: _text(
@@ -137,6 +142,7 @@ class LibraryBookModel {
         'bookId': bookId,
         'title': title,
         'author': author,
+        'authorPhotoUrl': authorPhotoUrl,
         'description': description,
         'coverImageUrl': coverImageUrl,
         'language': language,
@@ -164,6 +170,7 @@ class LibraryBookModel {
       bookId: bookId,
       title: title,
       author: author,
+      authorPhotoUrl: authorPhotoUrl,
       description: description,
       coverImageUrl: coverImageUrl,
       language: language,
