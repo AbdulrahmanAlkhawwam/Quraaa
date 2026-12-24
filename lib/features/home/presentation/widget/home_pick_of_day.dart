@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/widgets/author_avatar.dart';
 import '../../../../core/shared.dart';
 import '../../domain/entities/home_book_entity.dart';
 
@@ -259,13 +260,13 @@ class HomeAuthorsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Map<String, int> counts = <String, int>{};
+    final Map<String, String> photos = <String, String>{};
     for (final HomeBookEntity b in books) {
       final String name = b.author.trim();
-      if (name.isNotEmpty) counts[name] = (counts[name] ?? 0) + 1;
+      if (name.isNotEmpty) photos.putIfAbsent(name, () => b.authorPhotoUrl);
     }
-    if (counts.isEmpty) return const SizedBox.shrink();
-    final List<String> authors = counts.keys.take(12).toList();
+    if (photos.isEmpty) return const SizedBox.shrink();
+    final List<String> authors = photos.keys.take(12).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,7 +294,7 @@ class HomeAuthorsRow extends StatelessWidget {
                       width: 72,
                       child: Column(
                         children: <Widget>[
-                          _AuthorAvatar(name: name, seed: i),
+                          AuthorAvatar(photoUrl: photos[name]),
                           const SizedBox(height: 8),
                           Text(
                             name,
@@ -316,71 +317,6 @@ class HomeAuthorsRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _AuthorAvatar extends StatelessWidget {
-  const _AuthorAvatar({required this.name, required this.seed});
-
-  final String name;
-  final int seed;
-
-  static const List<List<Color>> _tones = <List<Color>>[
-    <Color>[AppColors.primary100, AppColors.primary700],
-    <Color>[AppColors.goldSoft, AppColors.woodBrown],
-    <Color>[AppColors.primary50, AppColors.primary800],
-    <Color>[AppColors.surface, AppColors.primary600],
-  ];
-
-  /// The letter that identifies the author: skips kinship words such as
-  /// "ابن" or "أبو" and the Arabic article, so ابن خلدون gives خ.
-  static String _initialOf(String name) {
-    const Set<String> skip = <String>{'ابن', 'بن', 'أبو', 'ابو', 'أم', 'عبد'};
-    final List<String> words = name
-        .split(RegExp(r'\s+'))
-        .where((String w) => w.isNotEmpty)
-        .toList();
-    String word = words.firstWhere(
-      (String w) => !skip.contains(w),
-      orElse: () => words.isEmpty ? '?' : words.first,
-    );
-    if (word.startsWith('ال') && word.length > 2) word = word.substring(2);
-    return word.characters.first.toUpperCase();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Color> tone = _tones[seed % _tones.length];
-    final String initial = _initialOf(name);
-    return Container(
-      width: 60,
-      height: 60,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: context.isDark ? tone[1].withValues(alpha: 0.35) : tone[0],
-        border: Border.all(
-          color: context.isDark ? Colors.white12 : Colors.white,
-          width: 3,
-        ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(alpha: context.isDark ? 0.3 : 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Text(
-        initial,
-        style: TextStyle(
-          fontFamily: 'Thmanyah Serif Display',
-          fontSize: 24,
-          fontWeight: FontWeight.w500,
-          color: context.isDark ? Colors.white : tone[1],
-        ),
-      ),
     );
   }
 }

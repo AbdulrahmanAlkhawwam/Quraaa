@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/widgets/author_avatar.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/shared.dart';
@@ -616,18 +617,7 @@ class _AuthorsList extends StatelessWidget {
                       padding: const EdgeInsets.all(AppSpacing.spacing12),
                       child: Row(
                         children: <Widget>[
-                          CircleAvatar(
-                            radius: 24,
-                            backgroundColor: context.isDark
-                                ? AppColors.outlineDark
-                                : AppColors.primary200,
-                            child: Text(
-                              a.name.isEmpty ? '?' : a.name.characters.first,
-                              style: AppTextStyles.titleMedium.copyWith(
-                                color: _heading(context),
-                              ),
-                            ),
-                          ),
+                          AuthorAvatar(photoUrl: a.photoUrl, size: 48),
                           const SizedBox(width: AppSpacing.spacing12),
                           Expanded(
                             child: Column(
