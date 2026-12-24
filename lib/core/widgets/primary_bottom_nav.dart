@@ -91,14 +91,6 @@ class HomeBottomNav extends StatelessWidget {
               label: LocalizationConstants.homeNavUserBooksKey.tr(),
               activeFlex: 3,
             ),
-            _destination(
-              index: 4,
-              route: AppRoutes.bookAssistant,
-              icon: HugeIcons.strokeRoundedSparkles,
-              activeIcon: HugeIcons.strokeRoundedSparkles,
-              label: LocalizationConstants.homeNavAiKey.tr(),
-              activeFlex: 3,
-            ),
             if (_showCart)
               _destination(
                 index: 6,

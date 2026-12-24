@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:quraaa/core/config/app_config.dart';
 import 'package:quraaa/core/errors/exceptions.dart';
 import 'package:quraaa/core/errors/failures.dart';
 import 'package:quraaa/features/account/data/repositories/account_repository_impl.dart';
@@ -79,7 +80,7 @@ void main() {
         await repository.loadUserSnapshot(),
       );
 
-      expect(snapshot.fullName, 'Quraaa');
+      expect(snapshot.fullName, AppConfig.appName);
       verifyNever(() => profileRepository.getCachedProfile());
     },
   );
@@ -96,7 +97,7 @@ void main() {
       await repository.loadUserSnapshot(),
     );
 
-    expect(snapshot.fullName, 'Quraaa');
+    expect(snapshot.fullName, AppConfig.appName);
   });
 
   test('returns a failure instead of throwing when local storage fails',

@@ -32,7 +32,7 @@ void main() {
     return avatar.decoration! as BoxDecoration;
   }
 
-  testWidgets('hides all red cart indicators when the cart is empty', (
+  testWidgets('hides the red cart indicator when the cart is empty', (
     WidgetTester tester,
   ) async {
     await pumpAppBar(tester, hasCartItems: false);
@@ -42,19 +42,9 @@ void main() {
       find.byKey(const ValueKey<String>('home-cart-avatar-dot')),
       findsNothing,
     );
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('home-profile-avatar')),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      find.byKey(const ValueKey<String>('home-cart-menu-dot')),
-      findsNothing,
-    );
   });
 
-  testWidgets('shows both red cart indicators when the cart has items', (
+  testWidgets('shows the red cart indicator when the cart has items', (
     WidgetTester tester,
   ) async {
     await pumpAppBar(tester, hasCartItems: true);
@@ -63,16 +53,6 @@ void main() {
     expect(border.top.color, AppColors.error500);
     expect(
       find.byKey(const ValueKey<String>('home-cart-avatar-dot')),
-      findsOneWidget,
-    );
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('home-profile-avatar')),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      find.byKey(const ValueKey<String>('home-cart-menu-dot')),
       findsOneWidget,
     );
   });

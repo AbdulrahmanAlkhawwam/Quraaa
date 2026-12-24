@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -232,6 +235,18 @@ class _BookPreviewViewerState extends State<BookPreviewViewer> {
     }
   }
 
+  /// While zoomed, or with two fingers down, only the zoom gesture may act.
+  bool get _locked => _zoomed || _pinching;
+  int _fingers = 0;
+  bool _pinching = false;
+
+  void _countFingers(int change) {
+    _fingers = (_fingers + change).clamp(0, 10);
+    // Stays locked until every finger is up, so lifting one doesn't turn pages.
+    final bool pinching = _fingers >= 2 || (_pinching && _fingers > 0);
+    if (pinching != _pinching) setState(() => _pinching = pinching);
+  }
+
   @override
   Widget build(BuildContext context) {
     final double fade = (1 - _drag.abs() / 400).clamp(0.0, 1.0);
@@ -248,57 +263,69 @@ class _BookPreviewViewerState extends State<BookPreviewViewer> {
         body: Stack(
           children: <Widget>[
             Positioned.fill(
-              child: GestureDetector(
-                onVerticalDragUpdate: _zoomed
-                    ? null
-                    : (DragUpdateDetails d) =>
-                          setState(() => _drag += d.delta.dy),
-                onVerticalDragEnd: _zoomed
-                    ? null
-                    : (DragEndDetails d) {
-                        if (_drag.abs() > 120 ||
-                            d.velocity.pixelsPerSecond.dy.abs() > 900) {
-                          Navigator.of(context).pop();
-                        } else {
-                          setState(() => _drag = 0);
-                        }
-                      },
-                onTap: () => setState(() => _chrome = !_chrome),
-                child: AnimatedContainer(
-                  duration: Duration(milliseconds: _drag == 0 ? 220 : 0),
-                  transform: Matrix4.translationValues(0, _drag, 0),
-                  child: PageView.builder(
-                    controller: _pages,
-                    physics: _zoomed
-                        ? const NeverScrollableScrollPhysics()
-                        : const BouncingScrollPhysics(),
-                    onPageChanged: _onPage,
-                    itemCount: total,
-                    itemBuilder: (BuildContext context, int i) {
-                      return AnimatedBuilder(
-                        animation: _pages,
-                        builder: (BuildContext context, Widget? child) {
-                          double delta = 0;
-                          if (_pages.hasClients &&
-                              _pages.position.haveDimensions) {
-                            delta = (_pages.page! - i).abs().clamp(0.0, 1.0);
+              child: Listener(
+                onPointerDown: (_) => _countFingers(1),
+                onPointerUp: (_) => _countFingers(-1),
+                onPointerCancel: (_) => _countFingers(-1),
+                child: GestureDetector(
+                  onVerticalDragUpdate: _locked
+                      ? null
+                      : (DragUpdateDetails d) =>
+                            setState(() => _drag += d.delta.dy),
+                  onVerticalDragEnd: _locked
+                      ? null
+                      : (DragEndDetails d) {
+                          if (_drag.abs() > 120 ||
+                              d.velocity.pixelsPerSecond.dy.abs() > 900) {
+                            Navigator.of(context).pop();
+                          } else {
+                            setState(() => _drag = 0);
                           }
-                          return Transform.scale(
-                            scale: 1 - delta * 0.08,
-                            child: Opacity(
-                              opacity: 1 - delta * 0.4,
-                              child: child,
+                        },
+                  onTap: () => setState(() => _chrome = !_chrome),
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: _drag == 0 ? 220 : 0),
+                    transform: Matrix4.translationValues(0, _drag, 0),
+                    child: Directionality(
+                      // Swiping left always goes to the next page, in Arabic too.
+                      textDirection: ui.TextDirection.ltr,
+                      child: PageView.builder(
+                        controller: _pages,
+                        physics: _locked
+                            ? const NeverScrollableScrollPhysics()
+                            : const BouncingScrollPhysics(),
+                        onPageChanged: _onPage,
+                        itemCount: total,
+                        itemBuilder: (BuildContext context, int i) {
+                          return AnimatedBuilder(
+                            animation: _pages,
+                            builder: (BuildContext context, Widget? child) {
+                              double delta = 0;
+                              if (_pages.hasClients &&
+                                  _pages.position.haveDimensions) {
+                                delta = (_pages.page! - i).abs().clamp(
+                                  0.0,
+                                  1.0,
+                                );
+                              }
+                              return Transform.scale(
+                                scale: 1 - delta * 0.08,
+                                child: Opacity(
+                                  opacity: 1 - delta * 0.4,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: _ZoomablePage(
+                              url: widget.pages[i],
+                              onZoomChanged: (bool z) {
+                                if (z != _zoomed) setState(() => _zoomed = z);
+                              },
                             ),
                           );
                         },
-                        child: _ZoomablePage(
-                          url: widget.pages[i],
-                          onZoomChanged: (bool z) {
-                            if (z != _zoomed) setState(() => _zoomed = z);
-                          },
-                        ),
-                      );
-                    },
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -384,47 +411,51 @@ class _BookPreviewViewerState extends State<BookPreviewViewer> {
                     const SizedBox(height: 10),
                     SizedBox(
                       height: 76,
-                      child: ListView.separated(
-                        controller: _thumbs,
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        itemCount: total,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (BuildContext context, int i) {
-                          final bool on = i == _index;
-                          return GestureDetector(
-                            onTap: () => _go(i),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 220),
-                              width: 50,
-                              margin: EdgeInsets.symmetric(
-                                vertical: on ? 0 : 6,
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: on
-                                      ? AppColors.primary400
-                                      : Colors.transparent,
-                                  width: 2.5,
+                      child: Directionality(
+                        // Same order as the pages above.
+                        textDirection: ui.TextDirection.ltr,
+                        child: ListView.separated(
+                          controller: _thumbs,
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: total,
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          itemBuilder: (BuildContext context, int i) {
+                            final bool on = i == _index;
+                            return GestureDetector(
+                              onTap: () => _go(i),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                width: 50,
+                                margin: EdgeInsets.symmetric(
+                                  vertical: on ? 0 : 6,
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: on
+                                        ? AppColors.primary400
+                                        : Colors.transparent,
+                                    width: 2.5,
+                                  ),
+                                ),
+                                child: Opacity(
+                                  opacity: on ? 1 : 0.6,
+                                  child: AppImage(
+                                    widget.pages[i],
+                                    width: 50,
+                                    height: 76,
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                    errorWidget: const SizedBox.shrink(),
+                                  ),
                                 ),
                               ),
-                              child: Opacity(
-                                opacity: on ? 1 : 0.6,
-                                child: AppImage(
-                                  widget.pages[i],
-                                  width: 50,
-                                  height: 76,
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
-                                  errorWidget: const SizedBox.shrink(),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -505,25 +536,35 @@ class _ZoomablePageState extends State<_ZoomablePage>
     return GestureDetector(
       onDoubleTapDown: (TapDownDetails d) => _tap = d,
       onDoubleTap: _toggleZoom,
-      child: InteractiveViewer(
-        transformationController: _t,
-        minScale: 1,
-        maxScale: 4,
-        // Pan only while zoomed, so a swipe at normal size turns the page.
-        panEnabled: _isZoomed,
-        onInteractionEnd: (_) =>
-            _setZoomed(_t.value.getMaxScaleOnAxis() > 1.05),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 90),
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints c) {
-                final double w = (c.maxHeight / 1.414).clamp(0, c.maxWidth);
-                return Hero(
-                  tag: 'preview-page-${widget.url}',
-                  child: _Sheet(url: widget.url, width: w, radius: 6),
-                );
-              },
+      // The zoom gesture also listens to one finger and could take a page swipe
+      // before the pager did. At normal size it gets a slop no swipe reaches;
+      // pinching is measured separately and still works.
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          gestureSettings: _isZoomed
+              ? MediaQuery.gestureSettingsOf(context)
+              : const DeviceGestureSettings(touchSlop: 5000),
+        ),
+        child: InteractiveViewer(
+          transformationController: _t,
+          minScale: 1,
+          maxScale: 4,
+          // Pan only while zoomed, so a swipe at normal size turns the page.
+          panEnabled: _isZoomed,
+          onInteractionEnd: (_) =>
+              _setZoomed(_t.value.getMaxScaleOnAxis() > 1.05),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 90),
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints c) {
+                  final double w = (c.maxHeight / 1.414).clamp(0, c.maxWidth);
+                  return Hero(
+                    tag: 'preview-page-${widget.url}',
+                    child: _Sheet(url: widget.url, width: w, radius: 6),
+                  );
+                },
+              ),
             ),
           ),
         ),

@@ -216,23 +216,30 @@ class _HomeFeed extends StatelessWidget {
             const SliverToBoxAdapter(
               child: SizedBox(height: AppSpacing.spacing16),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.spacing16,
-                ),
-                child: AppEntrance(
-                  index: 1,
-                  child: HomePickOfDay(
-                    books: state.mostPopularBooks.isNotEmpty
-                        ? state.mostPopularBooks
-                        : state.recommendedBooks,
-                    onOpen: (HomeBookEntity book) =>
-                        _openBookDetails(context, book),
+            // Nothing to pick from once both lists failed or came back empty.
+            if (state.mostPopularBooks.isNotEmpty ||
+                state.recommendedBooks.isNotEmpty ||
+                state.mostPopularStatus == HomeBooksStatus.initial ||
+                state.mostPopularStatus == HomeBooksStatus.loading ||
+                state.recommendedStatus == HomeBooksStatus.initial ||
+                state.recommendedStatus == HomeBooksStatus.loading)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.spacing16,
+                  ),
+                  child: AppEntrance(
+                    index: 1,
+                    child: HomePickOfDay(
+                      books: state.mostPopularBooks.isNotEmpty
+                          ? state.mostPopularBooks
+                          : state.recommendedBooks,
+                      onOpen: (HomeBookEntity book) =>
+                          _openBookDetails(context, book),
+                    ),
                   ),
                 ),
               ),
-            ),
             const SliverToBoxAdapter(
               child: SizedBox(height: AppSpacing.spacing14),
             ),

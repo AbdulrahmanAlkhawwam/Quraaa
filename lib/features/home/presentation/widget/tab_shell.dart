@@ -6,7 +6,7 @@ import '../../../../core/error_monitoring/user_context_provider.dart';
 import '../../../../core/shared.dart';
 import 'home_drawer.dart';
 
-/// The frame around the five tabs. It owns the bottom bar and the side
+/// The frame around the main tabs. It owns the bottom bar and the side
 /// drawer, so both stay still while only the page inside changes.
 class TabShell extends StatelessWidget {
   const TabShell({required this.location, required this.child, super.key});
@@ -30,7 +30,6 @@ class TabShell extends StatelessWidget {
     AppRoutes.libraries,
     AppRoutes.authors,
     AppRoutes.userBooks,
-    AppRoutes.bookAssistant,
   ];
 
   int get _index {

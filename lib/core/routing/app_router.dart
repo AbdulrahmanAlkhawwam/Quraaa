@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -476,6 +477,20 @@ GoRouter buildAppRouter({
 
 int _lastNavRouteIndex = 0;
 
+/// Rebuilds a tab from scratch when the app language changes, so its books and
+/// authors are fetched again in the new language.
+class _ReloadOnLanguageChange extends StatelessWidget {
+  const _ReloadOnLanguageChange({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(
+    key: ValueKey<String>(context.locale.languageCode),
+    child: child,
+  );
+}
+
 Page<void> _buildTabTransitionPage({
   required GoRouterState state,
   required Widget child,
@@ -487,7 +502,8 @@ Page<void> _buildTabTransitionPage({
 
   return _buildSoftTransitionPage(
     state: state,
-    child: child,
+    // The chat tab keeps its conversation when the language changes.
+    child: tabIndex == 4 ? child : _ReloadOnLanguageChange(child: child),
     beginOffset: Offset(direction * 0.08, 0),
   );
 }

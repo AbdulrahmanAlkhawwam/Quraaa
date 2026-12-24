@@ -15,6 +15,8 @@ class LibraryDetailsBookCard extends StatelessWidget {
     return SizedBox(
       width: 140,
       child: GestureDetector(
+        // The whole card is the target, not just the painted cover and text.
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(
           children: <Widget>[

@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../../core/constants/storage_keys.dart';
+import '../../../../core/di/injection_container.dart';
+import '../../../../core/services/storage_service.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/localization/localization_constants.dart';
 import '../../../../core/localization/supported_locales.dart';
@@ -306,6 +309,12 @@ class _SettingsViewState extends State<SettingsView> {
       return;
     }
 
+    // Saved first: screens reload on the locale change and read this value.
+    await sl<StorageService>().setString(
+      StorageKeys.userLanguage,
+      languageCode,
+    );
+    if (!context.mounted) return;
     await context.setLocale(locale);
   }
 

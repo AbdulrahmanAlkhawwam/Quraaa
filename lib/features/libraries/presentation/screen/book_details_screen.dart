@@ -8,7 +8,6 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/localization/localization_constants.dart';
 import '../../../../core/shared.dart';
-import '../../../book_assistant/book_assistant.dart';
 import '../../../book_engagement/book_engagement.dart';
 import '../../../favorites/favorites.dart';
 import '../../domain/entities/library_book_entity.dart';
@@ -133,12 +132,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       BookPreviewStrip(
                         title: title,
                         pages: _previewPages(book),
-                      ),
-                      const SizedBox(height: AppSpacing.spacing28),
-                      _ImportantPointsButton(
-                        onPressed: isOwned
-                            ? () => _openImportantPoints(book)
-                            : null,
                       ),
                       const SizedBox(height: AppSpacing.spacing28),
                       if (book?.bookId.trim().isNotEmpty == true)
@@ -270,33 +263,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     );
   }
 
-  void _openImportantPoints(LibraryBookEntity? book) {
-    final String navigationPurchaseId = widget.data?.purchaseId?.trim() ?? '';
-    final String bookPurchaseId = book?.purchaseId.trim() ?? '';
-    final String purchaseId = navigationPurchaseId.isNotEmpty
-        ? navigationPurchaseId
-        : bookPurchaseId;
-    if (purchaseId.isEmpty) return;
-    final String title = _bookTitle(book);
-
-    context.pushTo(
-      AppRoutes.bookAssistant,
-      extra: BookAssistantNavigationData(
-        purchaseId: purchaseId,
-        question: LocalizationConstants.assistantBookImportantPointsQuestionKey
-            .tr(namedArgs: <String, String>{'book': title}),
-        book: AssistantBook(
-          id: book?.bookId.trim().isNotEmpty ?? false
-              ? book!.bookId
-              : widget.bookId,
-          title: title,
-          author: book?.author ?? '',
-          coverUrl: book?.coverImageUrl ?? '',
-        ),
-      ),
-    );
-  }
-
   /// The book's preview pages, or its cover when it has none.
   List<String> _previewPages(LibraryBookEntity? book) {
     final List<String> pages = (book?.previewImageUrls ?? const <String>[])
@@ -389,7 +355,10 @@ class _BookOverview extends StatelessWidget {
 
     final String author = book?.author.trim() ?? '';
     final List<(String, String)> facts = <(String, String)>[
-      (LocalizationConstants.libraryBookLanguageKey.tr(), book?.language ?? ''),
+      (
+        LocalizationConstants.libraryBookLanguageKey.tr(),
+        _languageLabel(book?.language ?? ''),
+      ),
       (
         LocalizationConstants.libraryBookPublisherKey.tr(),
         _publisherValue(context),
@@ -453,7 +422,7 @@ class _BookOverview extends StatelessWidget {
                     ),
                   _BookBadge(
                     label: book?.format.trim().isNotEmpty ?? false
-                        ? book!.format
+                        ? _formatLabel(book!.format)
                         : LocalizationConstants.libraryBookEbookKey.tr(),
                   ),
                 ],
@@ -528,6 +497,20 @@ class _BookOverview extends StatelessWidget {
       ],
     );
   }
+
+  /// The backend sends these two values in English whatever the app language.
+  String _formatLabel(String format) => switch (format.trim().toLowerCase()) {
+    'physical' => 'books_catalog.filter.listing_formats.physical'.tr(),
+    'digital' => 'books_catalog.filter.listing_formats.digital'.tr(),
+    _ => format,
+  };
+
+  String _languageLabel(String language) =>
+      switch (language.trim().toLowerCase()) {
+        'arabic' => 'settings.language.arabic'.tr(),
+        'english' => 'settings.language.english'.tr(),
+        _ => language,
+      };
 
   String _publisherValue(BuildContext context) {
     final LibraryBookEntity? value = book;
@@ -700,89 +683,15 @@ class _BookPrimaryButton extends StatelessWidget {
                 ),
               )
             else
-              const HugeIcon(
-                icon: HugeIcons.strokeRoundedArrowRight01,
+              HugeIcon(
+                icon: context.isRTL
+                    ? HugeIcons.strokeRoundedArrowLeft01
+                    : HugeIcons.strokeRoundedArrowRight01,
                 color: Colors.white,
                 size: 24,
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ImportantPointsButton extends StatelessWidget {
-  const _ImportantPointsButton({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = context.isDark
-        ? AppColors.primary300
-        : AppColors.libraryGreen;
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: color,
-          side: BorderSide(
-            color: context.isDark ? AppColors.primary700 : AppColors.primary200,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing20),
-          shape: const StadiumBorder(),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            _AiPointsIcon(color: color),
-            const SizedBox(width: AppSpacing.spacing12),
-            Flexible(
-              child: Text(
-                LocalizationConstants.libraryBookImportantPointsKey.tr(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.h4.copyWith(
-                  color: color,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AiPointsIcon extends StatelessWidget {
-  const _AiPointsIcon({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 30,
-      height: 30,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          PositionedDirectional(
-            start: 0,
-            bottom: 0,
-            child: Icon(Icons.psychology_outlined, color: color, size: 27),
-          ),
-          PositionedDirectional(
-            end: -1,
-            top: -1,
-            child: Icon(Icons.auto_awesome, color: color, size: 12),
-          ),
-        ],
       ),
     );
   }
